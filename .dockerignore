@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/*.user
+.git/
+.gitignore
+.claude/
+**/wwwroot/uploads/
+*.env
+.env*
+**/secrets.json
+Dockerfile
+.dockerignore
+README.md

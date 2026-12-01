@@ -179,6 +179,33 @@ and password.
 
 ---
 
+## Deploying to Render
+
+The repository contains a `Dockerfile`, so Render builds and runs the site as a Docker web service.
+
+1. Render → **New → Web Service** → connect the GitHub repository.
+2. **Language:** `Docker` · **Branch:** `main` · **Root Directory:** leave empty · **Dockerfile Path:** `./Dockerfile`.
+3. **Environment Variables → Add from .env**, then paste or upload a file like this (quote the connection string):
+
+```
+ASPNETCORE_ENVIRONMENT=Production
+ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+PORT=8080
+ConnectionStrings__DefaultConnection="Host=aws-0-REGION.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.PROJECTREF;Password=YOUR-PASSWORD;SSL Mode=Require;Maximum Pool Size=10;Timeout=30"
+Admin__UserName=admin
+Admin__Password=YOUR-ADMIN-PASSWORD
+```
+
+4. **Deploy web service.** On start-up the app applies any pending migrations to Supabase.
+
+Notes:
+- `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` lets the app know it is behind Render's HTTPS proxy (secure cookies,
+  https links in the sitemap and canonical tags).
+- Sign-in keys are stored in the database (`DataProtectionKeys` table), so administrators stay signed in when the
+  free instance sleeps or a new version is deployed.
+- Render's disk is temporary: **images uploaded through the admin are lost on every redeploy or restart.** Use
+  images from the media library, or move uploads to Supabase Storage or a Render persistent disk for production.
+
 ## Editing content
 
 - **Status:** *Draft* and *Archived* content is only visible in the admin. *Published* content appears on the site

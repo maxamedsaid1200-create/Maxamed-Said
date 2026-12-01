@@ -1,6 +1,7 @@
 using _255.Data;
 using _255.Models;
 using _255.Services;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,12 @@ builder.Services
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
+
+// Store the data-protection keys (used for sign-in cookies and anti-forgery tokens) in the database,
+// so they survive restarts and redeploys on hosts with temporary disks such as Render.
+builder.Services.AddDataProtection()
+    .PersistKeysToDbContext<ApplicationDbContext>()
+    .SetApplicationName("255");
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

@@ -1,12 +1,19 @@
 using _255.Models;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace _255.Data;
 
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-    : IdentityDbContext<ApplicationUser>(options)
+    : IdentityDbContext<ApplicationUser>(options), IDataProtectionKeyContext
 {
+    /// <summary>
+    /// Keys that encrypt sign-in cookies and anti-forgery tokens. Kept in the database so they survive
+    /// restarts and redeploys on hosts with temporary disks (e.g. Render), keeping administrators signed in.
+    /// </summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
     public DbSet<MediaProgram> Programs => Set<MediaProgram>();
     public DbSet<ProgramEpisode> ProgramEpisodes => Set<ProgramEpisode>();
     public DbSet<Topic> Topics => Set<Topic>();
