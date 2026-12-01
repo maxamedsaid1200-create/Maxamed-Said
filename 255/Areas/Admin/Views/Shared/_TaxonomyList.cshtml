@@ -1,0 +1,100 @@
+@model AdminListViewModel<TaxonomyRow>
+@*
+    Shared list for Categories, Tags and Authors.
+    ViewData: "Singular", "Icon", "UsageLabel", "ShowSlug", "PublicPrefix" (e.g. "/topics/tag/").
+*@
+@{
+    var singular = ViewData["Singular"] as string ?? "item";
+    var icon = ViewData["Icon"] as string ?? "bi-folder2";
+    var usageLabel = ViewData["UsageLabel"] as string ?? "Used by";
+    var showSlug = ViewData["ShowSlug"] is true;
+    var publicPrefix = ViewData["PublicPrefix"] as string;
+}
+<section class="admin-card">
+    <partial name="_ListToolbar" model="Model.Toolbar" />
+    @if (Model.Items.Items.Count == 0)
+    {
+        <div class="admin-empty">
+            <i class="bi @icon" aria-hidden="true"></i>
+            <p>@(Model.Filter.HasFilters ? $"No {singular}s match your search." : $"No {singular}s yet.")</p>
+            <a class="btn btn-primary btn-sm" asp-action="Create">Create a @singular</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        @if (showSlug)
+                        {
+                            <th>Slug</th>
+                        }
+                        <th>Details</th>
+                        <th>@usageLabel</th>
+                        <th>Updated</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Items.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="table-title">
+                                    @if (ViewData["ShowAvatar"] is true)
+                                    {
+                                        <span class="avatar" aria-hidden="true">
+                                            @if (!string.IsNullOrEmpty(row.ImageUrl))
+                                            {
+                                                <img src="@row.ImageUrl" alt="" />
+                                            }
+                                            else
+                                            {
+                                                @row.Name.GetInitials()
+                                            }
+                                        </span>
+                                    }
+                                    <div>
+                                        <a asp-action="Edit" asp-route-id="@row.Id"><strong>@row.Name</strong></a>
+                                        @if (!string.IsNullOrEmpty(row.Detail))
+                                        {
+                                            <small>@row.Detail</small>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            @if (showSlug)
+                            {
+                                <td>
+                                    @if (publicPrefix is not null)
+                                    {
+                                        <a href="@(publicPrefix + row.Slug)" target="_blank" rel="noopener">@row.Slug</a>
+                                    }
+                                    else
+                                    {
+                                        <code>@row.Slug</code>
+                                    }
+                                </td>
+                            }
+                            <td class="text-muted small">
+                                @if (row.Scope.HasValue)
+                                {
+                                    <span class="badge text-bg-light me-1">@row.Scope.Value.GetDisplayName()</span>
+                                }
+                                @row.Description
+                            </td>
+                            <td>@row.Usage</td>
+                            <td title="@row.UpdatedAt.ToString("u")">@row.UpdatedAt.ToRelativeTime()</td>
+                            <td class="text-end">
+                                <partial name="_RowActions" model="@(new RowActionsModel { Id = row.Id, Title = row.Name, DeleteWarning = ViewData["DeleteWarning"] as string ?? "This cannot be undone." })" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="admin-card-footer"><partial name="_Pagination" model="Model.Items" /></div>
+    }
+</section>

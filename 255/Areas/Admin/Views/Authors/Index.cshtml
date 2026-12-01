@@ -1,0 +1,23 @@
+@model AdminListViewModel<TaxonomyRow>
+@{
+    ViewData["Title"] = "Authors";
+    ViewData["SearchPlaceholder"] = "Search authors";
+    ViewData["Singular"] = "author";
+    ViewData["Icon"] = "bi-person-badge";
+    ViewData["UsageLabel"] = "Content";
+    ViewData["ShowAvatar"] = true;
+    ViewData["DeleteWarning"] = "Their content is kept without a byline.";
+}
+
+<div class="admin-page-header">
+    <div>
+        <p class="admin-eyebrow">Organize</p>
+        <h1>Authors</h1>
+        <p>Bylines for topics and producers for programs. Shown on articles and the About page.</p>
+    </div>
+    <div class="admin-page-actions">
+        <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> New author</a>
+    </div>
+</div>
+
+<partial name="_TaxonomyList" model="Model" />

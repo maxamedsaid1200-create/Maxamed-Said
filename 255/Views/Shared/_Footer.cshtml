@@ -1,0 +1,79 @@
+@inject IOptions<SiteOptions> SiteSettings
+@{
+    var site = SiteSettings.Value;
+    var social = new (string? Url, string Icon, string Label)[]
+    {
+        (site.Social.X, "bi-twitter-x", "X"),
+        (site.Social.Facebook, "bi-facebook", "Facebook"),
+        (site.Social.LinkedIn, "bi-linkedin", "LinkedIn"),
+        (site.Social.YouTube, "bi-youtube", "YouTube"),
+        (site.Social.Instagram, "bi-instagram", "Instagram")
+    }.Where(x => !string.IsNullOrWhiteSpace(x.Url)).ToList();
+}
+<footer class="site-footer">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-4">
+                <a class="brand brand-light" asp-area="" asp-controller="Home" asp-action="Index" aria-label="255 — home">
+                    <span class="brand-mark">255</span>
+                </a>
+                <p class="footer-intro">@site.Description</p>
+                @if (social.Count > 0)
+                {
+                    <ul class="footer-social" aria-label="255 on social media">
+                        @foreach (var link in social)
+                        {
+                            <li><a href="@link.Url" target="_blank" rel="noopener noreferrer" aria-label="@link.Label"><i class="bi @link.Icon" aria-hidden="true"></i></a></li>
+                        }
+                    </ul>
+                }
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <h2 class="footer-heading">Explore</h2>
+                <ul class="footer-links">
+                    <li><a asp-area="" asp-controller="Programs" asp-action="Index">Programs</a></li>
+                    <li><a asp-area="" asp-controller="Topics" asp-action="Index">Topics</a></li>
+                    <li><a asp-area="" asp-controller="Regions" asp-action="Index">Regions</a></li>
+                    <li><a asp-area="" asp-controller="Events" asp-action="Index">Events</a></li>
+                    <li><a asp-area="" asp-controller="Events" asp-action="Upcoming">Upcoming events</a></li>
+                </ul>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <h2 class="footer-heading">255</h2>
+                <ul class="footer-links">
+                    <li><a asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="About">About us</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Contact">Contact</a></li>
+                    <li><a asp-area="" asp-controller="Search" asp-action="Index">Search</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+                </ul>
+            </div>
+
+            <div class="col-md-4 col-lg-4">
+                <h2 class="footer-heading">Contact</h2>
+                <ul class="footer-contact">
+                    @if (!string.IsNullOrWhiteSpace(site.ContactEmail))
+                    {
+                        <li><i class="bi bi-envelope" aria-hidden="true"></i><a href="mailto:@site.ContactEmail">@site.ContactEmail</a></li>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(site.Phone))
+                    {
+                        <li><i class="bi bi-telephone" aria-hidden="true"></i><a href="@("tel:" + site.Phone.Replace(" ", string.Empty))">@site.Phone</a></li>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(site.Address))
+                    {
+                        <li><i class="bi bi-geo-alt" aria-hidden="true"></i><span>@site.Address</span></li>
+                    }
+                </ul>
+                <a class="btn btn-sm btn-outline-light mt-2" asp-area="" asp-controller="Home" asp-action="Contact">Send us a message <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© @DateTime.UtcNow.Year @site.Name. All rights reserved.</span>
+            <span><a href="/sitemap.xml">Sitemap</a> · <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a></span>
+        </div>
+    </div>
+</footer>

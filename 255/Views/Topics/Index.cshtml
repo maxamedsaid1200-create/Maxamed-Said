@@ -1,0 +1,87 @@
+@model TopicListViewModel
+@{
+    var heading = Model.ActiveTag is not null ? $"#{Model.ActiveTag.Name}" : Model.ActiveCategory?.Name ?? "Topics";
+    var intro = Model.ActiveTag is not null
+        ? $"Every published topic tagged “{Model.ActiveTag.Name}”."
+        : Model.ActiveCategory?.Description ?? "Analysis, reports, research and features that make the complex clearer and the familiar newly visible.";
+}
+
+<section class="page-hero">
+    <div class="container">
+        <nav aria-label="Breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                @if (Model.ActiveCategory is null && Model.ActiveTag is null)
+                {
+                    <li class="breadcrumb-item active" aria-current="page">Topics</li>
+                }
+                else
+                {
+                    <li class="breadcrumb-item"><a asp-action="Index">Topics</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@heading</li>
+                }
+            </ol>
+        </nav>
+        <p class="eyebrow">@(Model.ActiveTag is not null ? "Tag" : "Ideas & analysis")</p>
+        <h1>@heading</h1>
+        <p class="lead">@intro</p>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="container">
+        @if (Model.Categories.Count > 0)
+        {
+            <nav class="filter-bar" aria-label="Topic categories">
+                <a class="@(Model.ActiveCategory is null && Model.ActiveTag is null ? "active" : "")" asp-action="Index">All topics</a>
+                @foreach (var category in Model.Categories)
+                {
+                    <a class="@(Model.ActiveCategory?.Id == category.Id ? "active" : "")" asp-action="Category" asp-route-slug="@category.Slug">@category.Name</a>
+                }
+            </nav>
+        }
+
+        <div class="row g-5">
+            <div class="col-lg-9">
+                @if (Model.Topics.Items.Count == 0)
+                {
+                    <partial name="_EmptyState" model="@("No published topics match this selection yet.")" />
+                }
+                else
+                {
+                    <p class="results-count">@Model.Topics.TotalCount topic@(Model.Topics.TotalCount == 1 ? "" : "s")</p>
+                    <div class="row g-4">
+                        @foreach (var topic in Model.Topics.Items)
+                        {
+                            <div class="col-md-6 col-xl-4"><partial name="_TopicCard" model="topic" /></div>
+                        }
+                    </div>
+                    <partial name="_Pagination" model="Model.Topics" />
+                }
+            </div>
+            <aside class="col-lg-3">
+                @if (Model.PopularTags.Count > 0)
+                {
+                    <div class="info-panel">
+                        <h2 class="info-panel-title">Browse by tag</h2>
+                        <div class="chip-list">
+                            @foreach (var tag in Model.PopularTags)
+                            {
+                                <a class="chip @(Model.ActiveTag?.Id == tag.Id ? "active" : "")" asp-action="Tag" asp-route-slug="@tag.Slug">#@tag.Name</a>
+                            }
+                        </div>
+                    </div>
+                }
+                <div class="info-panel">
+                    <h2 class="info-panel-title">Looking for something?</h2>
+                    <form asp-controller="Search" asp-action="Index" method="get" class="d-flex gap-2">
+                        <input type="hidden" name="type" value="topics" />
+                        <label for="topic-search" class="visually-hidden">Search topics</label>
+                        <input id="topic-search" name="q" class="form-control" placeholder="Search topics" />
+                        <button class="btn btn-primary" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></button>
+                    </form>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>

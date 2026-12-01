@@ -1,0 +1,141 @@
+@model ProgramDetailsViewModel
+@{
+    var program = Model.Program;
+    var latest = Model.Episodes.OrderByDescending(x => x.PublishedAt).FirstOrDefault();
+    var regions = program.ProgramRegions.Where(x => x.Region is { Status: ContentStatus.Published }).Select(x => x.Region!).ToList();
+}
+
+<section class="detail-hero">
+    <div class="container">
+        <nav aria-label="Breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Programs</a></li>
+                @if (program.Category is not null)
+                {
+                    <li class="breadcrumb-item"><a asp-action="Category" asp-route-slug="@program.Category.Slug">@program.Category.Name</a></li>
+                }
+                <li class="breadcrumb-item active" aria-current="page">@program.Title</li>
+            </ol>
+        </nav>
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <p class="eyebrow">@(program.Category?.Name ?? "Program")</p>
+                <h1>@program.Title</h1>
+                <p class="lead">@program.ShortDescription</p>
+                <ul class="meta-list">
+                    <li><i class="bi bi-collection-play" aria-hidden="true"></i> @Model.Episodes.Count episode@(Model.Episodes.Count == 1 ? "" : "s")</li>
+                    @if (program.Author is not null)
+                    {
+                        <li><i class="bi bi-person" aria-hidden="true"></i> Produced by @program.Author.Name</li>
+                    }
+                    <li><i class="bi bi-calendar3" aria-hidden="true"></i> Since @program.PublishedAt.ToString("MMMM yyyy")</li>
+                </ul>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    @if (latest is not null)
+                    {
+                        <a class="btn btn-primary" asp-action="Episode" asp-route-slug="@program.Slug" asp-route-number="@latest.EpisodeNumber">
+                            <i class="bi bi-play-fill" aria-hidden="true"></i> Watch latest episode
+                        </a>
+                    }
+                    <a class="btn btn-outline-primary" asp-action="Episodes" asp-route-slug="@program.Slug">All episodes</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img class="detail-image" src="@(program.ImageUrl ?? ImageService.FallbackProgram)" alt="@program.Title" width="1200" height="800" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-7">
+                <h2 class="h3 mb-3">About this program</h2>
+                <div class="prose">
+                    @if (string.IsNullOrWhiteSpace(program.FullDescription))
+                    {
+                        <p>@program.ShortDescription</p>
+                    }
+                    else
+                    {
+                        @TextFormatter.ToHtml(program.FullDescription)
+                    }
+                </div>
+
+                <div class="section-heading mt-5">
+                    <h2 class="h3 mb-0">Episodes</h2>
+                    <a class="text-link" asp-action="Episodes" asp-route-slug="@program.Slug">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+                @if (Model.Episodes.Count == 0)
+                {
+                    <partial name="_EmptyState" model="@("The first episode is coming soon.")" />
+                }
+                else
+                {
+                    <div class="episode-list">
+                        @foreach (var episode in Model.Episodes)
+                        {
+                            <a class="episode-row" asp-action="Episode" asp-route-slug="@program.Slug" asp-route-number="@episode.EpisodeNumber">
+                                <span class="episode-number">@episode.EpisodeNumber.ToString("D2")</span>
+                                <img src="@(episode.ThumbnailUrl ?? VideoEmbed.GetThumbnailUrl(episode.VideoUrl) ?? program.ImageUrl ?? ImageService.FallbackProgram)" alt="" loading="lazy" width="480" height="270" />
+                                <span class="episode-row-body">
+                                    <strong>@episode.Title</strong>
+                                    <small>
+                                        @if (!string.IsNullOrWhiteSpace(episode.Duration)) { <span>@episode.Duration · </span> }
+                                        @episode.PublishedAt.ToString("d MMM yyyy")
+                                        @if (!episode.IsLive()) { <span class="status-pill">@episode.Status</span> }
+                                    </small>
+                                </span>
+                                <i class="bi bi-play-circle" aria-hidden="true"></i>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+
+            <aside class="col-lg-5">
+                <div class="info-panel">
+                    <h2 class="info-panel-title">Program details</h2>
+                    <dl class="info-list">
+                        <div><dt>Category</dt><dd>@if (program.Category is not null) { <a asp-action="Category" asp-route-slug="@program.Category.Slug">@program.Category.Name</a> } else { <span>Program</span> }</dd></div>
+                        <div><dt>Producer</dt><dd>@(program.Author?.Name ?? "255 Programs")</dd></div>
+                        <div><dt>Episodes</dt><dd>@Model.Episodes.Count</dd></div>
+                        <div><dt>First published</dt><dd>@program.PublishedAt.ToString("d MMMM yyyy")</dd></div>
+                    </dl>
+                    @if (regions.Count > 0)
+                    {
+                        <h3 class="info-panel-subtitle">Regions</h3>
+                        <div class="chip-list">
+                            @foreach (var region in regions)
+                            {
+                                <a class="chip" asp-controller="Regions" asp-action="Details" asp-route-slug="@region.Slug"><i class="bi bi-geo-alt" aria-hidden="true"></i> @region.Name</a>
+                            }
+                        </div>
+                    }
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+@if (Model.Related.Count > 0)
+{
+    <section class="section section-tint">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Keep watching</p>
+                    <h2>More programs</h2>
+                </div>
+            </div>
+            <div class="row g-4">
+                @foreach (var item in Model.Related)
+                {
+                    <div class="col-md-6 col-lg-4"><partial name="_ProgramCard" model="item" /></div>
+                }
+            </div>
+        </div>
+    </section>
+}

@@ -1,0 +1,23 @@
+@model AdminListViewModel<TaxonomyRow>
+@{
+    ViewData["Title"] = "Categories";
+    ViewData["SearchPlaceholder"] = "Search categories";
+    ViewData["Singular"] = "category";
+    ViewData["Icon"] = "bi-folder2";
+    ViewData["UsageLabel"] = "Items";
+    ViewData["ShowSlug"] = true;
+    ViewData["DeleteWarning"] = "Its content will become uncategorised.";
+}
+
+<div class="admin-page-header">
+    <div>
+        <p class="admin-eyebrow">Organize</p>
+        <h1>Categories</h1>
+        <p>Group programs, topics and events. A category can be limited to one content type.</p>
+    </div>
+    <div class="admin-page-actions">
+        <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> New category</a>
+    </div>
+</div>
+
+<partial name="_TaxonomyList" model="Model" />

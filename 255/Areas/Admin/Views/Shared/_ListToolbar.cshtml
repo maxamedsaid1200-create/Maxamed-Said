@@ -1,0 +1,51 @@
+@model ListToolbarModel
+<form class="admin-toolbar" method="get" role="search">
+    <div class="admin-toolbar-search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <label for="filter-q" class="visually-hidden">Search</label>
+        <input id="filter-q" name="q" value="@Model.Filter.Q" class="form-control" type="search" placeholder="@(ViewData["SearchPlaceholder"] as string ?? "Search")" />
+    </div>
+
+    @if (Model.ShowStatusFilter)
+    {
+        <label for="filter-status" class="visually-hidden">Status</label>
+        <select id="filter-status" name="status" class="form-select">
+            <option value="">All statuses</option>
+            @foreach (var status in Enum.GetValues<ContentStatus>())
+            {
+                <option value="@status" selected="@(Model.Filter.Status == status)">@status.GetDisplayName()</option>
+            }
+        </select>
+    }
+
+    @if (Model.CategoryOptions.Any())
+    {
+        <label for="filter-category" class="visually-hidden">Category</label>
+        <select id="filter-category" name="categoryId" class="form-select">
+            <option value="">All categories</option>
+            @foreach (var option in Model.CategoryOptions)
+            {
+                <option value="@option.Value" selected="@(Model.Filter.CategoryId?.ToString() == option.Value)">@option.Text</option>
+            }
+        </select>
+    }
+
+    @if (Model.ProgramOptions.Any())
+    {
+        <label for="filter-program" class="visually-hidden">Program</label>
+        <select id="filter-program" name="programId" class="form-select">
+            <option value="">All programs</option>
+            @foreach (var option in Model.ProgramOptions)
+            {
+                <option value="@option.Value" selected="@(Model.Filter.ProgramId?.ToString() == option.Value)">@option.Text</option>
+            }
+        </select>
+    }
+
+    <button class="btn btn-ink" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filter</button>
+    @if (Model.Filter.HasFilters)
+    {
+        <a class="btn btn-link" href="@Context.Request.Path">Clear</a>
+    }
+    <span class="admin-toolbar-count">@Model.TotalCount result@(Model.TotalCount == 1 ? "" : "s")</span>
+</form>

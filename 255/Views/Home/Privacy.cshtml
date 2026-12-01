@@ -1,0 +1,35 @@
+@inject IOptions<SiteOptions> SiteSettings
+
+<section class="page-hero">
+    <div class="container container-narrow">
+        <p class="eyebrow">Privacy</p>
+        <h1>Your information, handled with care.</h1>
+        <p class="lead">A short, plain-language summary of what 255 collects and why.</p>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="container container-narrow prose">
+        <h2>What we collect</h2>
+        <p>When you send a message through our contact form we store your name, email address and message so that our team can reply. We do not sell or share this information.</p>
+        <h2>Cookies</h2>
+        <p>Public pages do not use advertising or tracking cookies. Administrators who sign in receive a secure session cookie that is required to use the dashboard.</p>
+        <h2>Embedded content</h2>
+        <p>Program episodes are embedded from YouTube (in privacy-enhanced mode) or Vimeo. Those services may collect data when you play a video, in line with their own privacy policies.</p>
+        <h2>Server logs</h2>
+        <p>Basic server logs may be kept for a limited time to protect the site and diagnose problems.</p>
+        <h2>Questions</h2>
+        <p>
+            Contact us at
+            @if (!string.IsNullOrWhiteSpace(SiteSettings.Value.ContactEmail))
+            {
+                <a href="mailto:@SiteSettings.Value.ContactEmail">@SiteSettings.Value.ContactEmail</a>
+            }
+            else
+            {
+                <a asp-action="Contact">our contact page</a>
+            }
+            with any privacy question or to ask us to delete a message you have sent.
+        </p>
+    </div>
+</section>

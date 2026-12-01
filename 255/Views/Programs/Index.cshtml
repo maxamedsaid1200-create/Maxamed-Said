@@ -1,0 +1,57 @@
+@model ProgramListViewModel
+@{
+    var active = Model.ActiveCategory;
+}
+
+<section class="page-hero">
+    <div class="container">
+        <nav aria-label="Breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                @if (active is null)
+                {
+                    <li class="breadcrumb-item active" aria-current="page">Programs</li>
+                }
+                else
+                {
+                    <li class="breadcrumb-item"><a asp-action="Index">Programs</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@active.Name</li>
+                }
+            </ol>
+        </nav>
+        <p class="eyebrow">Original series</p>
+        <h1>@(active?.Name ?? "Programs")</h1>
+        <p class="lead">@(active?.Description ?? "Interviews, documentaries and explainers — conversations and stories that stay with you long after the screen fades.")</p>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="container">
+        @if (Model.Categories.Count > 0)
+        {
+            <nav class="filter-bar" aria-label="Program categories">
+                <a class="@(active is null ? "active" : "")" asp-action="Index">All programs</a>
+                @foreach (var category in Model.Categories)
+                {
+                    <a class="@(active?.Id == category.Id ? "active" : "")" asp-action="Category" asp-route-slug="@category.Slug">@category.Name</a>
+                }
+            </nav>
+        }
+
+        @if (Model.Programs.Items.Count == 0)
+        {
+            <partial name="_EmptyState" model="@("There are no published programs in this category yet.")" />
+        }
+        else
+        {
+            <p class="results-count">@Model.Programs.TotalCount program@(Model.Programs.TotalCount == 1 ? "" : "s")</p>
+            <div class="row g-4">
+                @foreach (var program in Model.Programs.Items)
+                {
+                    <div class="col-md-6 col-lg-4"><partial name="_ProgramCard" model="program" /></div>
+                }
+            </div>
+            <partial name="_Pagination" model="Model.Programs" />
+        }
+    </div>
+</section>

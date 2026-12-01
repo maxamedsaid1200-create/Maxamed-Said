@@ -1,0 +1,10 @@
+<div class="preview-banner" role="status">
+    <div class="container">
+        <i class="bi bi-eye" aria-hidden="true"></i>
+        <span><strong>Preview.</strong> This content is <strong>@ViewData["PreviewStatus"]</strong> and is only visible to administrators.</span>
+        @if (ViewData["PreviewEditUrl"] is string editUrl)
+        {
+            <a href="@editUrl">Back to editor <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        }
+    </div>
+</div>

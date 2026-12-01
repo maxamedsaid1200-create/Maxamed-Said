@@ -1,0 +1,48 @@
+@model EventListViewModel
+
+<section class="page-hero">
+    <div class="container">
+        <nav aria-label="Breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                @if (Model.Mode == "all")
+                {
+                    <li class="breadcrumb-item active" aria-current="page">Events</li>
+                }
+                else
+                {
+                    <li class="breadcrumb-item"><a asp-action="Index">Events</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@Model.Heading</li>
+                }
+            </ol>
+        </nav>
+        <p class="eyebrow">Join the exchange</p>
+        <h1>@Model.Heading</h1>
+        <p class="lead">@Model.Intro</p>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="container">
+        <nav class="filter-bar" aria-label="Event filters">
+            <a class="@(Model.Mode == "all" ? "active" : "")" asp-action="Index">All events <span>@(Model.UpcomingCount + Model.PastCount)</span></a>
+            <a class="@(Model.Mode == "upcoming" ? "active" : "")" asp-action="Upcoming">Upcoming <span>@Model.UpcomingCount</span></a>
+            <a class="@(Model.Mode == "past" ? "active" : "")" asp-action="Past">Past <span>@Model.PastCount</span></a>
+        </nav>
+
+        @if (Model.Events.Items.Count == 0)
+        {
+            <partial name="_EmptyState" model="@(Model.Mode == "past" ? "There are no past events yet." : "There are no upcoming events right now — check back soon.")" />
+        }
+        else
+        {
+            <div class="event-list">
+                @foreach (var item in Model.Events.Items)
+                {
+                    <partial name="_EventRow" model="item" />
+                }
+            </div>
+            <partial name="_Pagination" model="Model.Events" />
+        }
+    </div>
+</section>

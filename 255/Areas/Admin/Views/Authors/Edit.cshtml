@@ -1,0 +1,75 @@
+@model AuthorFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "New author" : $"Edit: {Model.Name}";
+    ViewData["ImageLabel"] = "Photo";
+    ViewData["ImageFallback"] = ImageService.FallbackTopic;
+}
+
+<div class="admin-page-header">
+    <div>
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a asp-action="Index">Authors</a> <i class="bi bi-chevron-right" aria-hidden="true"></i> <span>@(isNew ? "New author" : Model.Name)</span>
+        </nav>
+        <h1>@(isNew ? "Create author" : "Edit author")</h1>
+    </div>
+</div>
+
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id.ToString())" method="post" enctype="multipart/form-data" class="admin-form" novalidate>
+    <div class="admin-form-grid">
+        <div class="admin-form-main">
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Profile</h2></header>
+                <div class="admin-card-body">
+                    <div asp-validation-summary="All" class="alert alert-danger validation-summary" role="alert"></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Name" class="form-label"></label>
+                            <input asp-for="Name" class="form-control" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="JobTitle" class="form-label"></label>
+                            <input asp-for="JobTitle" class="form-control" placeholder="e.g. Senior Editor" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" type="email" />
+                            <div class="form-text">Internal only — not shown on the website.</div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Bio" class="form-label"></label>
+                            <textarea asp-for="Bio" class="form-control" rows="4" data-counter="600"></textarea>
+                            <span asp-validation-for="Bio" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+                <footer class="admin-card-footer admin-form-actions">
+                    <a class="btn btn-light" asp-action="Index">Cancel</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> @(isNew ? "Create author" : "Save changes")</button>
+                </footer>
+            </section>
+        </div>
+        <aside class="admin-form-side">
+            <partial name="_ImageField" model="Model" />
+        </aside>
+    </div>
+</form>
+
+@if (!isNew)
+{
+    <section class="danger-zone">
+        <div>
+            <h2>Delete this author</h2>
+            <p>Their programs and topics are kept, without a byline.</p>
+        </div>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Delete the author “@Model.Name”?" data-confirm-button="Delete author">
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i> Delete</button>
+        </form>
+    </section>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

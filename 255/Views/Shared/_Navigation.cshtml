@@ -1,0 +1,48 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(string c, string? a = null) =>
+        string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) &&
+        (a is null || string.Equals(action, a, StringComparison.OrdinalIgnoreCase)) ? "active" : string.Empty;
+    string? Current(string c, string? a = null) => Active(c, a) == "active" ? "page" : null;
+}
+<header class="site-header" data-site-header>
+    <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
+        <div class="container">
+            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="255 — home">
+                <span class="brand-mark">255</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav mx-lg-auto">
+                    <li class="nav-item"><a class="nav-link @Active("Home", "Index")" aria-current="@Current("Home", "Index")" asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Programs")" aria-current="@Current("Programs")" asp-area="" asp-controller="Programs" asp-action="Index">Programs</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Topics")" aria-current="@Current("Topics")" asp-area="" asp-controller="Topics" asp-action="Index">Topics</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Regions")" aria-current="@Current("Regions")" asp-area="" asp-controller="Regions" asp-action="Index">Regions</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Events")" aria-current="@Current("Events")" asp-area="" asp-controller="Events" asp-action="Index">Events</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Home", "About")" aria-current="@Current("Home", "About")" asp-area="" asp-controller="Home" asp-action="About">About</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Home", "Contact")" aria-current="@Current("Home", "Contact")" asp-area="" asp-controller="Home" asp-action="Contact">Contact</a></li>
+                </ul>
+
+                <form class="nav-search" asp-area="" asp-controller="Search" asp-action="Index" method="get" role="search">
+                    <label for="nav-search-input" class="visually-hidden">Search 255</label>
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input id="nav-search-input" name="q" type="search" class="form-control" placeholder="Search" autocomplete="off" />
+                    <button type="submit" class="visually-hidden">Search</button>
+                </form>
+
+                @if (User.IsInRole(AppRoles.Administrator))
+                {
+                    <a class="btn btn-sm btn-ink nav-admin" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                        <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
+                    </a>
+                }
+            </div>
+        </div>
+    </nav>
+</header>

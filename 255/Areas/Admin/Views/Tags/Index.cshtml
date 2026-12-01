@@ -1,0 +1,24 @@
+@model AdminListViewModel<TaxonomyRow>
+@{
+    ViewData["Title"] = "Tags";
+    ViewData["SearchPlaceholder"] = "Search tags";
+    ViewData["Singular"] = "tag";
+    ViewData["Icon"] = "bi-tags";
+    ViewData["UsageLabel"] = "Topics";
+    ViewData["ShowSlug"] = true;
+    ViewData["PublicPrefix"] = "/topics/tag/";
+    ViewData["DeleteWarning"] = "It will be removed from all topics.";
+}
+
+<div class="admin-page-header">
+    <div>
+        <p class="admin-eyebrow">Organize</p>
+        <h1>Tags</h1>
+        <p>Tags connect related topics and power the tag pages on the website.</p>
+    </div>
+    <div class="admin-page-actions">
+        <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> New tag</a>
+    </div>
+</div>
+
+<partial name="_TaxonomyList" model="Model" />

@@ -1,0 +1,60 @@
+@model ProgramDetailsViewModel
+@{
+    var program = Model.Program;
+}
+
+<section class="page-hero">
+    <div class="container">
+        <nav aria-label="Breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Programs</a></li>
+                <li class="breadcrumb-item"><a asp-action="Details" asp-route-slug="@program.Slug">@program.Title</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Episodes</li>
+            </ol>
+        </nav>
+        <p class="eyebrow">@(program.Category?.Name ?? "Program")</p>
+        <h1>@program.Title: all episodes</h1>
+        <p class="lead">@program.ShortDescription</p>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="container">
+        @if (Model.Episodes.Count == 0)
+        {
+            <partial name="_EmptyState" model="@("The first episode is coming soon.")" />
+        }
+        else
+        {
+            <p class="results-count">@Model.Episodes.Count episode@(Model.Episodes.Count == 1 ? "" : "s")</p>
+            <div class="row g-4">
+                @foreach (var episode in Model.Episodes)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <article class="card-item">
+                            <a class="card-media card-media-video" asp-action="Episode" asp-route-slug="@program.Slug" asp-route-number="@episode.EpisodeNumber" tabindex="-1" aria-hidden="true">
+                                <img src="@(episode.ThumbnailUrl ?? VideoEmbed.GetThumbnailUrl(episode.VideoUrl) ?? program.ImageUrl ?? ImageService.FallbackProgram)" alt="" loading="lazy" width="480" height="270" />
+                                <span class="play-overlay"><i class="bi bi-play-fill"></i></span>
+                                @if (!string.IsNullOrWhiteSpace(episode.Duration))
+                                {
+                                    <span class="media-badge">@episode.Duration</span>
+                                }
+                            </a>
+                            <div class="card-content">
+                                <p class="card-kicker">Episode @episode.EpisodeNumber.ToString("D2")@(episode.IsLive() ? "" : $" · {episode.Status}")</p>
+                                <h2 class="card-title"><a asp-action="Episode" asp-route-slug="@program.Slug" asp-route-number="@episode.EpisodeNumber">@episode.Title</a></h2>
+                                <p class="card-text">@episode.Description</p>
+                                <div class="card-footer-meta">
+                                    <time datetime="@episode.PublishedAt.ToString("yyyy-MM-dd")">@episode.PublishedAt.ToString("d MMM yyyy")</time>
+                                    <a class="card-link" asp-action="Episode" asp-route-slug="@program.Slug" asp-route-number="@episode.EpisodeNumber">Watch <i class="bi bi-play-circle" aria-hidden="true"></i></a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+        <p class="mt-5"><a class="back-link" asp-action="Details" asp-route-slug="@program.Slug"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to @program.Title</a></p>
+    </div>
+</section>

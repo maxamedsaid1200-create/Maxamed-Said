@@ -1,0 +1,56 @@
+@model ImageFormModel
+@{
+    var current = Model.ImageUrl;
+    var fallback = ViewData["ImageFallback"] as string ?? ImageService.FallbackTopic;
+    var label = ViewData["ImageLabel"] as string ?? "Featured image";
+}
+<section class="admin-card" data-image-field data-fallback="@fallback">
+    <header class="admin-card-header">
+        <h2>@label</h2>
+    </header>
+    <div class="admin-card-body">
+        <div class="image-preview">
+            <img src="@(current ?? fallback)" alt="Selected image preview" data-image-preview />
+        </div>
+        <p class="image-caption" data-image-caption>@(current ?? "No image selected — a default image will be used.")</p>
+
+        <input type="hidden" name="ImageUrl" value="@current" data-image-url />
+
+        <label class="form-label" for="ImageFile">Upload a new image</label>
+        <input class="form-control" type="file" id="ImageFile" name="ImageFile" accept="@ImageService.AcceptAttribute" data-image-file />
+        <div class="form-text">JPG, PNG, GIF or WebP · maximum 5 MB.</div>
+        <span asp-validation-for="ImageFile" class="text-danger small d-block"></span>
+        <span asp-validation-for="ImageUrl" class="text-danger small d-block"></span>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <button type="button" class="btn btn-sm btn-light" data-bs-toggle="collapse" data-bs-target="#imageLibrary" aria-expanded="false" aria-controls="imageLibrary">
+                <i class="bi bi-images" aria-hidden="true"></i> Choose from library
+            </button>
+            <label class="btn btn-sm btn-light mb-0">
+                <input type="checkbox" class="form-check-input me-1" name="RemoveImage" value="true" data-image-remove /> Remove image
+            </label>
+        </div>
+
+        <div class="collapse" id="imageLibrary">
+            @if (Model.ImageLibrary.Count == 0)
+            {
+                <p class="text-muted small mt-3 mb-0">The library is empty. Upload an image to add it.</p>
+            }
+            else
+            {
+                <div class="image-library">
+                    @foreach (var image in Model.ImageLibrary)
+                    {
+                        <button type="button" class="image-library-item @(image.Url == current ? "selected" : "")" data-select-image="@image.Url" title="@image.FileName">
+                            <img src="@image.Url" alt="@image.FileName" loading="lazy" />
+                            @if (image.IsUpload)
+                            {
+                                <span>Upload</span>
+                            }
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>

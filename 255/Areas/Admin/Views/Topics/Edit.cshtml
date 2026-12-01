@@ -1,0 +1,173 @@
+@model TopicFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "New topic" : $"Edit: {Model.Title}";
+    ViewData["ImageFallback"] = ImageService.FallbackTopic;
+    var regionPicker = new CheckboxPickerModel
+    {
+        FieldName = "RegionIds",
+        Options = Model.RegionOptions.Select(r => new PickerOption(r.Id, r.Name, r.Type.GetDisplayName())).ToList(),
+        Selected = Model.RegionIds,
+        EmptyMessage = "No regions yet."
+    };
+    var tagPicker = new CheckboxPickerModel
+    {
+        FieldName = "TagIds",
+        Options = Model.TagOptions.Select(t => new PickerOption(t.Id, t.Name)).ToList(),
+        Selected = Model.TagIds,
+        EmptyMessage = "No tags yet — add some below."
+    };
+}
+
+<div class="admin-page-header">
+    <div>
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a asp-area="Admin" asp-action="Index">Topics</a> <i class="bi bi-chevron-right" aria-hidden="true"></i> <span>@(isNew ? "New topic" : Model.Title)</span>
+        </nav>
+        <h1>@(isNew ? "Write a topic" : "Edit topic")</h1>
+    </div>
+    @if (!isNew)
+    {
+        <div class="admin-page-actions">
+            <a class="btn btn-outline-secondary" asp-area="" asp-controller="Topics" asp-action="Details" asp-route-slug="@Model.Slug" target="_blank" rel="noopener">
+                <i class="bi bi-eye" aria-hidden="true"></i> @(Model.Status == ContentStatus.Published ? "View on site" : "Preview")
+            </a>
+        </div>
+    }
+</div>
+
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id.ToString())" method="post" enctype="multipart/form-data" class="admin-form" novalidate>
+    <div asp-validation-summary="All" class="alert alert-danger validation-summary" role="alert"></div>
+
+    <div class="admin-form-grid">
+        <div class="admin-form-main">
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Article</h2></header>
+                <div class="admin-card-body">
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control form-control-lg" data-slug-source />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Slug" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">/topics/</span>
+                            <input asp-for="Slug" class="form-control" data-slug-target placeholder="generated-from-title" />
+                        </div>
+                        <div class="form-text">Leave blank to generate it from the title.</div>
+                        <span asp-validation-for="Slug" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="ShortDescription" class="form-label"></label>
+                        <textarea asp-for="ShortDescription" class="form-control" rows="3" data-counter="500"></textarea>
+                        <div class="form-text">Shown on cards and as the article standfirst.</div>
+                        <span asp-validation-for="ShortDescription" class="text-danger small"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Content" class="form-label"></label>
+                        <textarea asp-for="Content" class="form-control editor-textarea" rows="18"></textarea>
+                        <span asp-validation-for="Content" class="text-danger small"></span>
+                        <partial name="_FormattingHelp" />
+                    </div>
+                </div>
+            </section>
+
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Search engine optimisation</h2></header>
+                <div class="admin-card-body">
+                    <div class="mb-3">
+                        <label asp-for="SeoTitle" class="form-label"></label>
+                        <input asp-for="SeoTitle" class="form-control" data-counter="160" placeholder="Defaults to the topic title" />
+                        <span asp-validation-for="SeoTitle" class="text-danger small"></span>
+                    </div>
+                    <div>
+                        <label asp-for="SeoDescription" class="form-label"></label>
+                        <textarea asp-for="SeoDescription" class="form-control" rows="2" data-counter="320" placeholder="Defaults to the short description"></textarea>
+                        <span asp-validation-for="SeoDescription" class="text-danger small"></span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="admin-form-side">
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Publishing</h2></header>
+                <div class="admin-card-body">
+                    <div class="mb-3">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" asp-items="Html.GetEnumSelectList<ContentStatus>()" class="form-select"></select>
+                        <div class="form-text">Only published topics appear on the website.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="PublishedAt" class="form-label"></label>
+                        <input asp-for="PublishedAt" type="datetime-local" class="form-control" />
+                        <div class="form-text">UTC. A future date schedules the topic.</div>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input asp-for="IsFeatured" class="form-check-input" role="switch" />
+                        <label asp-for="IsFeatured" class="form-check-label"></label>
+                    </div>
+                </div>
+                <footer class="admin-card-footer admin-form-actions">
+                    <a class="btn btn-light" asp-area="Admin" asp-action="Index">Cancel</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> @(isNew ? "Create topic" : "Save changes")</button>
+                </footer>
+            </section>
+
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Organisation</h2></header>
+                <div class="admin-card-body">
+                    <div class="mb-3">
+                        <label asp-for="CategoryId" class="form-label"></label>
+                        <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="form-select">
+                            <option value="">No category</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label asp-for="AuthorId" class="form-label"></label>
+                        <select asp-for="AuthorId" asp-items="Model.AuthorOptions" class="form-select">
+                            <option value="">No author</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <partial name="_ImageField" model="Model" />
+
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Tags</h2></header>
+                <div class="admin-card-body">
+                    <partial name="_CheckboxPicker" model="tagPicker" />
+                    <label asp-for="NewTags" class="form-label mt-3">Add new tags</label>
+                    <input asp-for="NewTags" class="form-control" placeholder="e.g. Energy, Migration" />
+                    <div class="form-text">Separate with commas. New tags are created automatically.</div>
+                </div>
+            </section>
+
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Regions</h2></header>
+                <div class="admin-card-body">
+                    <partial name="_CheckboxPicker" model="regionPicker" />
+                </div>
+            </section>
+        </aside>
+    </div>
+</form>
+
+@if (!isNew)
+{
+    <section class="danger-zone">
+        <div>
+            <h2>Delete this topic</h2>
+            <p>The topic will be permanently removed. Consider archiving it instead.</p>
+        </div>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Delete “@Model.Title”? This cannot be undone." data-confirm-button="Delete topic">
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i> Delete topic</button>
+        </form>
+    </section>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

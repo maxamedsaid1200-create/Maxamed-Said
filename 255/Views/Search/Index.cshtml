@@ -1,0 +1,147 @@
+@model SearchViewModel
+@{
+    var types = new (string Key, string Label)[] { ("all", "All"), ("programs", "Programs"), ("topics", "Topics"), ("regions", "Regions"), ("events", "Events") };
+
+    string TypeUrl(string type)
+    {
+        var query = Context.Request.Query
+            .Where(x => x.Key is not ("type" or "page"))
+            .Select(x => new KeyValuePair<string, string?>(x.Key, x.Value.ToString()))
+            .Append(new KeyValuePair<string, string?>("type", type));
+        return Context.Request.Path + QueryString.Create(query);
+    }
+}
+
+<section class="page-hero page-hero-search">
+    <div class="container">
+        <p class="eyebrow">Search 255</p>
+        <h1>@(string.IsNullOrWhiteSpace(Model.Q) ? "Find something worth following" : $"Results for “{Model.Q}”")</h1>
+
+        <form class="search-form" method="get" asp-action="Index" role="search">
+            <div class="search-box">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <label for="search-q" class="visually-hidden">Search terms</label>
+                <input id="search-q" name="q" value="@Model.Q" type="search" placeholder="Search programs, topics, regions and events" />
+                <button class="btn btn-primary">Search</button>
+            </div>
+
+            <div class="search-filters">
+                <div>
+                    <label for="search-type" class="form-label">Content type</label>
+                    <select id="search-type" name="type" class="form-select">
+                        @foreach (var type in types)
+                        {
+                            <option value="@type.Key" selected="@(Model.Type == type.Key)">@type.Label</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label for="search-category" class="form-label">Category</label>
+                    <select id="search-category" name="category" class="form-select">
+                        <option value="">Any category</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.Slug" selected="@(Model.Category == category.Slug)">@category.Name</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label for="search-region" class="form-label">Region</label>
+                    <select id="search-region" name="region" class="form-select">
+                        <option value="">Any region</option>
+                        @foreach (var region in Model.Regions)
+                        {
+                            <option value="@region.Slug" selected="@(Model.Region == region.Slug)">@region.Name</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label for="search-from" class="form-label">Published from</label>
+                    <input id="search-from" name="from" type="date" class="form-control" value="@(Model.From?.ToString("yyyy-MM-dd"))" />
+                </div>
+                <div>
+                    <label for="search-to" class="form-label">Published to</label>
+                    <input id="search-to" name="to" type="date" class="form-control" value="@(Model.To?.ToString("yyyy-MM-dd"))" />
+                </div>
+                <div class="search-filter-actions">
+                    <button class="btn btn-ink">Apply filters</button>
+                    @if (Model.HasCriteria)
+                    {
+                        <a class="btn btn-link" asp-action="Index">Reset</a>
+                    }
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="container">
+        @if (!Model.HasCriteria)
+        {
+            <div class="search-suggestions">
+                <p>Type a word or phrase above, or start from one of our sections:</p>
+                <div class="chip-list">
+                    <a class="chip" href="@TypeUrl("programs")"><i class="bi bi-collection-play" aria-hidden="true"></i> All programs</a>
+                    <a class="chip" href="@TypeUrl("topics")"><i class="bi bi-journal-text" aria-hidden="true"></i> All topics</a>
+                    <a class="chip" href="@TypeUrl("regions")"><i class="bi bi-globe-americas" aria-hidden="true"></i> All regions</a>
+                    <a class="chip" href="@TypeUrl("events")"><i class="bi bi-calendar-event" aria-hidden="true"></i> All events</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <nav class="filter-bar" aria-label="Filter results by type">
+                @foreach (var type in types)
+                {
+                    <a class="@(Model.Type == type.Key ? "active" : "")" href="@TypeUrl(type.Key)">
+                        @type.Label <span>@(Model.TypeCounts.TryGetValue(type.Key, out var count) ? count : 0)</span>
+                    </a>
+                }
+            </nav>
+
+            @if (Model.Results.Items.Count == 0)
+            {
+                <div class="empty-state">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <p>No published content matches your search@(Model.HasFilters ? " and filters" : ""). Try a broader phrase@(Model.HasFilters ? " or remove a filter" : "").</p>
+                </div>
+            }
+            else
+            {
+                <p class="results-count">@Model.Results.TotalCount result@(Model.Results.TotalCount == 1 ? "" : "s")</p>
+                <div class="search-results">
+                    @foreach (var result in Model.Results.Items)
+                    {
+                        var fallback = result.Type switch
+                        {
+                            "Program" => ImageService.FallbackProgram,
+                            "Event" => ImageService.FallbackEvent,
+                            "Region" => ImageService.FallbackRegion,
+                            _ => ImageService.FallbackTopic
+                        };
+                        <a class="search-result" href="@result.Url">
+                            <img src="@(result.ImageUrl ?? fallback)" alt="" loading="lazy" width="1200" height="800" />
+                            <span class="search-result-body">
+                                <span class="search-result-meta">
+                                    <span class="type-badge type-@result.Type.ToLowerInvariant()">@result.Type</span>
+                                    @if (!string.IsNullOrWhiteSpace(result.Category))
+                                    {
+                                        <span>@result.Category</span>
+                                    }
+                                    @if (result.Date.HasValue)
+                                    {
+                                        <span>@(result.Type == "Event" ? "Starts" : "Published") @result.Date.Value.ToString("d MMM yyyy")</span>
+                                    }
+                                </span>
+                                <strong>@result.Title</strong>
+                                <span class="search-result-text">@result.Summary</span>
+                            </span>
+                        </a>
+                    }
+                </div>
+                <partial name="_Pagination" model="Model.Results" />
+            }
+        }
+    </div>
+</section>

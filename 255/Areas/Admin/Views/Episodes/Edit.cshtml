@@ -1,0 +1,132 @@
+@model EpisodeFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "New episode" : $"Edit: {Model.Title}";
+    ViewData["ImageFallback"] = ImageService.FallbackProgram;
+    ViewData["ImageLabel"] = "Thumbnail";
+    var embedUrl = VideoEmbed.ToEmbedUrl(Model.VideoUrl);
+}
+
+<div class="admin-page-header">
+    <div>
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a asp-action="Index">Episodes</a> <i class="bi bi-chevron-right" aria-hidden="true"></i> <span>@(isNew ? "New episode" : Model.Title)</span>
+        </nav>
+        <h1>@(isNew ? "Create episode" : "Edit episode")</h1>
+    </div>
+    <div class="admin-page-actions">
+        @if (Model.ProgramId > 0)
+        {
+            <a class="btn btn-outline-secondary" asp-controller="Programs" asp-action="Edit" asp-route-id="@Model.ProgramId"><i class="bi bi-collection-play" aria-hidden="true"></i> Open program</a>
+        }
+        @if (!isNew && Model.ProgramSlug is not null)
+        {
+            <a class="btn btn-outline-secondary" asp-area="" asp-controller="Programs" asp-action="Episode" asp-route-slug="@Model.ProgramSlug" asp-route-number="@Model.EpisodeNumber" target="_blank" rel="noopener">
+                <i class="bi bi-eye" aria-hidden="true"></i> Preview
+            </a>
+        }
+    </div>
+</div>
+
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id.ToString())" method="post" enctype="multipart/form-data" class="admin-form" novalidate>
+    <div asp-validation-summary="All" class="alert alert-danger validation-summary" role="alert"></div>
+
+    <div class="admin-form-grid">
+        <div class="admin-form-main">
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Episode details</h2></header>
+                <div class="admin-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label asp-for="ProgramId" class="form-label"></label>
+                            <select asp-for="ProgramId" asp-items="Model.ProgramOptions" class="form-select">
+                                <option value="0">Choose a program…</option>
+                            </select>
+                            <span asp-validation-for="ProgramId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="EpisodeNumber" class="form-label"></label>
+                            <input asp-for="EpisodeNumber" class="form-control" min="1" />
+                            <span asp-validation-for="EpisodeNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Title" class="form-label"></label>
+                            <input asp-for="Title" class="form-control form-control-lg" />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control" rows="6"></textarea>
+                            <partial name="_FormattingHelp" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Video</h2></header>
+                <div class="admin-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label asp-for="VideoUrl" class="form-label"></label>
+                            <input asp-for="VideoUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=…" />
+                            <div class="form-text">Paste a YouTube or Vimeo link — it will be embedded automatically. Other links are shown as an external “Watch” button.</div>
+                            <span asp-validation-for="VideoUrl" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Duration" class="form-label"></label>
+                            <input asp-for="Duration" class="form-control" placeholder="e.g. 28 min" />
+                        </div>
+                    </div>
+                    @if (embedUrl is not null)
+                    {
+                        <div class="video-preview mt-3">
+                            <iframe src="@embedUrl" title="Video preview" loading="lazy" allowfullscreen></iframe>
+                        </div>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <aside class="admin-form-side">
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Publishing</h2></header>
+                <div class="admin-card-body">
+                    <div class="mb-3">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" asp-items="Html.GetEnumSelectList<ContentStatus>()" class="form-select"></select>
+                        <div class="form-text">An episode is public only when both it and its program are published.</div>
+                    </div>
+                    <div>
+                        <label asp-for="PublishedAt" class="form-label"></label>
+                        <input asp-for="PublishedAt" type="datetime-local" class="form-control" />
+                        <div class="form-text">UTC. A future date schedules the episode.</div>
+                    </div>
+                </div>
+                <footer class="admin-card-footer admin-form-actions">
+                    <a class="btn btn-light" asp-action="Index" asp-route-programId="@(Model.ProgramId > 0 ? Model.ProgramId.ToString() : null)">Cancel</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> @(isNew ? "Create episode" : "Save changes")</button>
+                </footer>
+            </section>
+
+            <partial name="_ImageField" model="Model" />
+        </aside>
+    </div>
+</form>
+
+@if (!isNew)
+{
+    <section class="danger-zone">
+        <div>
+            <h2>Delete this episode</h2>
+            <p>The episode will be permanently removed from its program.</p>
+        </div>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Delete episode “@Model.Title”? This cannot be undone." data-confirm-button="Delete episode">
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i> Delete episode</button>
+        </form>
+    </section>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

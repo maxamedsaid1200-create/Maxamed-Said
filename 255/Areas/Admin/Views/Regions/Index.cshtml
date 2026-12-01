@@ -1,0 +1,71 @@
+@model AdminListViewModel<Region>
+@{
+    ViewData["Title"] = "Regions";
+    ViewData["SearchPlaceholder"] = "Search regions or countries";
+}
+
+<div class="admin-page-header">
+    <div>
+        <p class="admin-eyebrow">Content</p>
+        <h1>Regions</h1>
+        <p>Continents, regional groups and countries. Programs, topics and events can be linked to any number of regions.</p>
+    </div>
+    <div class="admin-page-actions">
+        <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> New region</a>
+    </div>
+</div>
+
+<section class="admin-card">
+    <partial name="_ListToolbar" model="Model.Toolbar" />
+    @if (Model.Items.Items.Count == 0)
+    {
+        <div class="admin-empty">
+            <i class="bi bi-globe-americas" aria-hidden="true"></i>
+            <p>@(Model.Filter.HasFilters ? "No regions match these filters." : "No regions yet.")</p>
+            <a class="btn btn-primary btn-sm" asp-action="Create">Create a region</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Region</th>
+                        <th>Classification</th>
+                        <th>Part of</th>
+                        <th>Linked content</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="table-title">
+                                    <img src="@(item.ImageUrl ?? ImageService.FallbackRegion)" alt="" loading="lazy" />
+                                    <div>
+                                        <a asp-action="Edit" asp-route-id="@item.Id"><strong>@item.Name</strong></a>
+                                        <small>/regions/@item.Slug</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@item.Type.GetDisplayName()</td>
+                            <td>@(item.ParentRegion?.Name ?? "—")</td>
+                            <td class="text-muted small">
+                                @item.ProgramRegions.Count programs · @item.TopicRegions.Count topics · @item.EventRegions.Count events
+                            </td>
+                            <td><partial name="_StatusBadge" model="item.Status" /></td>
+                            <td class="text-end">
+                                <partial name="_RowActions" model="@(new RowActionsModel { Id = item.Id, Title = item.Name, Status = item.Status, PreviewUrl = Url.Action("Details", "Regions", new { area = "", slug = item.Slug }), DeleteWarning = "Linked content is kept; sub-regions move up one level." })" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="admin-card-footer"><partial name="_Pagination" model="Model.Items" /></div>
+    }
+</section>

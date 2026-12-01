@@ -1,0 +1,44 @@
+@model IPagination
+@*
+    Generic pagination. Links keep every existing query-string value (search terms, filters)
+    and only replace "page", so it works on any listing.
+*@
+@if (Model.TotalPages > 1)
+{
+    string PageUrl(int page)
+    {
+        var query = Context.Request.Query
+            .Where(x => !string.Equals(x.Key, "page", StringComparison.OrdinalIgnoreCase))
+            .Select(x => new KeyValuePair<string, string?>(x.Key, x.Value.ToString()))
+            .ToList();
+        if (page > 1) query.Add(new KeyValuePair<string, string?>("page", page.ToString()));
+        return Context.Request.PathBase + Context.Request.Path + QueryString.Create(query);
+    }
+
+    var pages = Enumerable.Range(1, Model.TotalPages)
+        .Where(p => p == 1 || p == Model.TotalPages || Math.Abs(p - Model.Page) <= 1)
+        .ToList();
+
+    <nav class="pagination-wrap" aria-label="Pagination">
+        <ul class="pagination">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@(Model.Page > 1 ? PageUrl(Model.Page - 1) : null)" aria-label="Previous page"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+            </li>
+            @for (var i = 0; i < pages.Count; i++)
+            {
+                if (i > 0 && pages[i] - pages[i - 1] > 1)
+                {
+                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                }
+                var p = pages[i];
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" href="@PageUrl(p)" aria-current="@(p == Model.Page ? "page" : null)">@p</a>
+                </li>
+            }
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="@(Model.Page < Model.TotalPages ? PageUrl(Model.Page + 1) : null)" aria-label="Next page"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+            </li>
+        </ul>
+        <p class="pagination-summary">Page @Model.Page of @Model.TotalPages · @Model.TotalCount items</p>
+    </nav>
+}

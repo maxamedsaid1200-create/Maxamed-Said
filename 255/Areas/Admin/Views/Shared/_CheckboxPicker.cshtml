@@ -1,0 +1,27 @@
+@model CheckboxPickerModel
+@if (Model.Options.Count == 0)
+{
+    <p class="text-muted small mb-0">@Model.EmptyMessage</p>
+}
+else
+{
+    <div data-picker>
+        @if (Model.Options.Count > 8)
+        {
+            <input type="search" class="form-control form-control-sm mb-2" placeholder="Filter…" aria-label="Filter options" data-picker-filter />
+        }
+        <div class="checkbox-picker">
+            @foreach (var option in Model.Options)
+            {
+                <label class="checkbox-option" data-picker-item>
+                    <input type="checkbox" class="form-check-input" name="@Model.FieldName" value="@option.Id" checked="@Model.Selected.Contains(option.Id)" />
+                    <span>@option.Label</span>
+                    @if (!string.IsNullOrEmpty(option.Hint))
+                    {
+                        <small>@option.Hint</small>
+                    }
+                </label>
+            }
+        </div>
+    </div>
+}

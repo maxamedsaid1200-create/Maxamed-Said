@@ -1,0 +1,14 @@
+﻿@model ErrorViewModel
+
+<section class="status-page">
+    <div class="container container-narrow text-center">
+        <p class="status-code">500</p>
+        <h1>Something went wrong.</h1>
+        <p class="lead mx-auto">An unexpected error occurred while processing your request. Please try again in a moment.</p>
+        @if (Model?.ShowRequestId == true)
+        {
+            <p class="small text-muted">Reference: <code>@Model.RequestId</code></p>
+        }
+        <a class="btn btn-primary mt-3" asp-area="" asp-controller="Home" asp-action="Index">Back to the homepage</a>
+    </div>
+</section>

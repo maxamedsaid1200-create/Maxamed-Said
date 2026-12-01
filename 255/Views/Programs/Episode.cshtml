@@ -1,0 +1,122 @@
+@model EpisodeDetailsViewModel
+@{
+    var episode = Model.Episode;
+    var program = Model.Program;
+}
+
+<section class="episode-stage">
+    <div class="container">
+        <nav aria-label="Breadcrumb">
+            <ol class="breadcrumb breadcrumb-light">
+                <li class="breadcrumb-item"><a asp-action="Index">Programs</a></li>
+                <li class="breadcrumb-item"><a asp-action="Details" asp-route-slug="@program.Slug">@program.Title</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Episode @episode.EpisodeNumber</li>
+            </ol>
+        </nav>
+
+        <div class="video-frame">
+            @if (Model.EmbedUrl is not null)
+            {
+                <iframe src="@Model.EmbedUrl" title="@episode.Title" loading="lazy"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            }
+            else if (!string.IsNullOrWhiteSpace(episode.VideoUrl))
+            {
+                <div class="video-placeholder">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                    <p>This episode is hosted on an external site.</p>
+                    <a class="btn btn-light" href="@episode.VideoUrl" target="_blank" rel="noopener noreferrer">Watch the episode</a>
+                </div>
+            }
+            else
+            {
+                <div class="video-placeholder">
+                    <i class="bi bi-camera-video" aria-hidden="true"></i>
+                    <p>The video for this episode will be available soon.</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <p class="eyebrow">@program.Title · Episode @episode.EpisodeNumber.ToString("D2")</p>
+                <h1 class="episode-title">@episode.Title</h1>
+                <ul class="meta-list">
+                    <li><i class="bi bi-calendar3" aria-hidden="true"></i> @episode.PublishedAt.ToString("d MMMM yyyy")</li>
+                    @if (!string.IsNullOrWhiteSpace(episode.Duration))
+                    {
+                        <li><i class="bi bi-clock" aria-hidden="true"></i> @episode.Duration</li>
+                    }
+                    @if (program.Category is not null)
+                    {
+                        <li><i class="bi bi-tag" aria-hidden="true"></i> @program.Category.Name</li>
+                    }
+                </ul>
+                <div class="prose mt-4">
+                    @if (string.IsNullOrWhiteSpace(episode.Description))
+                    {
+                        <p>@program.ShortDescription</p>
+                    }
+                    else
+                    {
+                        @TextFormatter.ToHtml(episode.Description)
+                    }
+                </div>
+
+                <nav class="episode-nav" aria-label="Episode navigation">
+                    @if (Model.Previous is not null)
+                    {
+                        <a asp-action="Episode" asp-route-slug="@program.Slug" asp-route-number="@Model.Previous.EpisodeNumber">
+                            <small><i class="bi bi-arrow-left" aria-hidden="true"></i> Previous episode</small>
+                            <strong>@Model.Previous.Title</strong>
+                        </a>
+                    }
+                    else
+                    {
+                        <span></span>
+                    }
+                    @if (Model.Next is not null)
+                    {
+                        <a class="text-end" asp-action="Episode" asp-route-slug="@program.Slug" asp-route-number="@Model.Next.EpisodeNumber">
+                            <small>Next episode <i class="bi bi-arrow-right" aria-hidden="true"></i></small>
+                            <strong>@Model.Next.Title</strong>
+                        </a>
+                    }
+                </nav>
+            </div>
+
+            <aside class="col-lg-4">
+                <div class="info-panel">
+                    <a class="program-mini" asp-action="Details" asp-route-slug="@program.Slug">
+                        <img src="@(program.ImageUrl ?? ImageService.FallbackProgram)" alt="" loading="lazy" width="1200" height="800" />
+                        <span>
+                            <small>From the program</small>
+                            <strong>@program.Title</strong>
+                        </span>
+                    </a>
+                    @if (Model.MoreEpisodes.Count > 0)
+                    {
+                        <h2 class="info-panel-subtitle">More episodes</h2>
+                        <ul class="mini-list">
+                            @foreach (var item in Model.MoreEpisodes)
+                            {
+                                <li>
+                                    <a asp-action="Episode" asp-route-slug="@program.Slug" asp-route-number="@item.EpisodeNumber">
+                                        <span>@item.EpisodeNumber.ToString("D2")</span>
+                                        <strong>@item.Title</strong>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    <a class="btn btn-outline-primary w-100 mt-3" asp-action="Episodes" asp-route-slug="@program.Slug">All episodes</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>

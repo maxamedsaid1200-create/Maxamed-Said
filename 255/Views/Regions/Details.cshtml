@@ -1,0 +1,193 @@
+@model RegionDetailsViewModel
+@{
+    var region = Model.Region;
+    var countries = (region.Countries ?? string.Empty)
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .ToList();
+}
+
+<section class="detail-hero">
+    <div class="container">
+        <nav aria-label="Breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Regions</a></li>
+                @if (region.ParentRegion is not null)
+                {
+                    <li class="breadcrumb-item"><a asp-action="Details" asp-route-slug="@region.ParentRegion.Slug">@region.ParentRegion.Name</a></li>
+                }
+                <li class="breadcrumb-item active" aria-current="page">@region.Name</li>
+            </ol>
+        </nav>
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <p class="eyebrow">@region.Type.GetDisplayName()</p>
+                <h1>@region.Name</h1>
+                @if (!string.IsNullOrWhiteSpace(region.Summary))
+                {
+                    <p class="lead">@region.Summary</p>
+                }
+                <ul class="meta-list">
+                    <li><i class="bi bi-collection-play" aria-hidden="true"></i> @Model.Programs.Count programs</li>
+                    <li><i class="bi bi-journal-text" aria-hidden="true"></i> @(Model.Topics.Count + Model.Articles.Count) topics</li>
+                    <li><i class="bi bi-calendar-event" aria-hidden="true"></i> @(Model.UpcomingEvents.Count + Model.PastEvents.Count) events</li>
+                </ul>
+            </div>
+            <div class="col-lg-6">
+                <img class="detail-image" src="@(region.ImageUrl ?? ImageService.FallbackRegion)" alt="@region.Name" width="1200" height="800" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <p class="eyebrow">Region overview</p>
+                <div class="prose">
+                    @if (string.IsNullOrWhiteSpace(region.Description))
+                    {
+                        <p>@(region.Summary ?? $"Coverage from {region.Name}.")</p>
+                    }
+                    else
+                    {
+                        @TextFormatter.ToHtml(region.Description)
+                    }
+                </div>
+            </div>
+            <aside class="col-lg-4">
+                <div class="info-panel">
+                    <h2 class="info-panel-title">At a glance</h2>
+                    <dl class="info-list">
+                        <div><dt>Classification</dt><dd>@region.Type.GetDisplayName()</dd></div>
+                        @if (region.ParentRegion is not null)
+                        {
+                            <div><dt>Part of</dt><dd><a asp-action="Details" asp-route-slug="@region.ParentRegion.Slug">@region.ParentRegion.Name</a></dd></div>
+                        }
+                    </dl>
+                    @if (countries.Count > 0)
+                    {
+                        <h3 class="info-panel-subtitle">Related countries</h3>
+                        <div class="chip-list">
+                            @foreach (var country in countries)
+                            {
+                                <span class="chip chip-static">@country</span>
+                            }
+                        </div>
+                    }
+                    @if (Model.SubRegions.Count > 0)
+                    {
+                        <h3 class="info-panel-subtitle">Includes</h3>
+                        <div class="chip-list">
+                            @foreach (var sub in Model.SubRegions)
+                            {
+                                <a class="chip chip-outline" asp-action="Details" asp-route-slug="@sub.Slug"><i class="bi bi-geo-alt" aria-hidden="true"></i> @sub.Name</a>
+                            }
+                        </div>
+                    }
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+@if (!Model.HasContent)
+{
+    <section class="section pt-0">
+        <div class="container">
+            <partial name="_EmptyState" model="@($"No programs, topics or events have been linked to {region.Name} yet.")" />
+        </div>
+    </section>
+}
+
+@if (Model.Programs.Count > 0)
+{
+    <section class="section section-tint">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Related programs</p>
+                    <h2>Programs from @region.Name</h2>
+                </div>
+            </div>
+            <div class="row g-4">
+                @foreach (var program in Model.Programs)
+                {
+                    <div class="col-md-6 col-lg-4"><partial name="_ProgramCard" model="program" /></div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.Topics.Count > 0)
+{
+    <section class="section">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Related topics</p>
+                    <h2>Analysis and reporting</h2>
+                </div>
+                <a class="text-link" asp-controller="Search" asp-action="Index" asp-route-type="topics" asp-route-region="@region.Slug">All topics on @region.Name <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="row g-4">
+                @foreach (var topic in Model.Topics)
+                {
+                    <div class="col-md-6 col-lg-4"><partial name="_TopicCard" model="topic" /></div>
+                }
+            </div>
+
+            @if (Model.Articles.Count > 0)
+            {
+                <h3 class="list-heading">Related articles</h3>
+                <ul class="article-list">
+                    @foreach (var article in Model.Articles)
+                    {
+                        <li>
+                            <a asp-controller="Topics" asp-action="Details" asp-route-slug="@article.Slug">
+                                <span class="card-kicker">@(article.Category?.Name ?? "Topic")</span>
+                                <strong>@article.Title</strong>
+                                <small>@article.PublishedAt.ToString("d MMM yyyy") · @(article.Author?.Name ?? "255")</small>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.UpcomingEvents.Count > 0 || Model.PastEvents.Count > 0)
+{
+    <section class="section section-tint">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Related events</p>
+                    <h2>Events in @region.Name</h2>
+                </div>
+            </div>
+            @if (Model.UpcomingEvents.Count > 0)
+            {
+                <div class="row g-4">
+                    @foreach (var item in Model.UpcomingEvents)
+                    {
+                        <div class="col-md-6 col-lg-4"><partial name="_EventCard" model="item" /></div>
+                    }
+                </div>
+            }
+            @if (Model.PastEvents.Count > 0)
+            {
+                <h3 class="list-heading">Past events</h3>
+                <div class="event-list">
+                    @foreach (var item in Model.PastEvents)
+                    {
+                        <partial name="_EventRow" model="item" />
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}

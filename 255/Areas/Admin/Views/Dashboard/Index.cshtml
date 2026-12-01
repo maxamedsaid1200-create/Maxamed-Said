@@ -1,0 +1,147 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var hour = DateTime.Now.Hour;
+    var greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    var stats = new (string Label, int Value, string Icon, string Controller)[]
+    {
+        ("Programs", Model.Programs, "bi-collection-play", "Programs"),
+        ("Topics", Model.Topics, "bi-journal-text", "Topics"),
+        ("Regions", Model.Regions, "bi-globe-americas", "Regions"),
+        ("Events", Model.Events, "bi-calendar-event", "Events")
+    };
+}
+
+<div class="admin-page-header">
+    <div>
+        <p class="admin-eyebrow">Overview</p>
+        <h1>@greeting.</h1>
+        <p>Here is what is happening across 255 today.</p>
+    </div>
+    <div class="admin-page-actions">
+        <a class="btn btn-outline-secondary" asp-area="" asp-controller="Home" asp-action="Index" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> View site</a>
+        <a class="btn btn-primary" asp-controller="Topics" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> New topic</a>
+    </div>
+</div>
+
+<div class="stat-grid">
+    @foreach (var stat in stats)
+    {
+        <a class="stat-card" asp-area="Admin" asp-controller="@stat.Controller" asp-action="Index">
+            <span class="stat-icon"><i class="bi @stat.Icon" aria-hidden="true"></i></span>
+            <span class="stat-label">Total @stat.Label.ToLowerInvariant()</span>
+            <strong class="stat-value">@stat.Value</strong>
+            <span class="stat-link">Manage <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+        </a>
+    }
+    <div class="stat-card stat-card-accent">
+        <span class="stat-icon"><i class="bi bi-send-check" aria-hidden="true"></i></span>
+        <span class="stat-label">Published content</span>
+        <strong class="stat-value">@Model.Published</strong>
+        <span class="stat-note">Programs, topics, regions and events</span>
+    </div>
+    <div class="stat-card stat-card-warning">
+        <span class="stat-icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
+        <span class="stat-label">Draft content</span>
+        <strong class="stat-value">@Model.Drafts</strong>
+        <span class="stat-note">@Model.Archived archived</span>
+    </div>
+</div>
+
+<div class="admin-grid">
+    <section class="admin-card">
+        <header class="admin-card-header">
+            <h2>Recent activity</h2>
+            <span class="text-muted small">Latest changes across all content</span>
+        </header>
+        @if (Model.Recent.Count == 0)
+        {
+            <div class="admin-card-body"><p class="text-muted mb-0">No content yet. Create your first program or topic to get started.</p></div>
+        }
+        else
+        {
+            <ul class="activity-list">
+                @foreach (var item in Model.Recent)
+                {
+                    <li>
+                        <span class="activity-icon"><i class="bi @item.Icon" aria-hidden="true"></i></span>
+                        <div class="activity-body">
+                            <a href="@item.EditUrl">@item.Title</a>
+                            <small>@item.Type · updated @item.UpdatedAt.ToRelativeTime()</small>
+                        </div>
+                        <partial name="_StatusBadge" model="item.Status" />
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <div class="d-flex flex-column gap-4">
+        <section class="admin-card">
+            <header class="admin-card-header"><h2>Publishing status</h2></header>
+            <div class="admin-card-body p-0">
+                <table class="admin-table admin-table-compact">
+                    <thead>
+                        <tr><th>Type</th><th class="text-end">Published</th><th class="text-end">Draft</th><th class="text-end">Archived</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Breakdown)
+                        {
+                            <tr>
+                                <td><a asp-area="Admin" asp-controller="@row.Controller" asp-action="Index"><i class="bi @row.Icon me-1" aria-hidden="true"></i>@row.Label</a></td>
+                                <td class="text-end"><a asp-area="Admin" asp-controller="@row.Controller" asp-action="Index" asp-route-status="Published">@row.Published</a></td>
+                                <td class="text-end"><a asp-area="Admin" asp-controller="@row.Controller" asp-action="Index" asp-route-status="Draft">@row.Draft</a></td>
+                                <td class="text-end"><a asp-area="Admin" asp-controller="@row.Controller" asp-action="Index" asp-route-status="Archived">@row.Archived</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="admin-card">
+            <header class="admin-card-header"><h2>Quick actions</h2></header>
+            <div class="admin-card-body quick-actions">
+                <a asp-controller="Programs" asp-action="Create"><i class="bi bi-collection-play" aria-hidden="true"></i> New program</a>
+                <a asp-controller="Episodes" asp-action="Create"><i class="bi bi-play-btn" aria-hidden="true"></i> New episode</a>
+                <a asp-controller="Topics" asp-action="Create"><i class="bi bi-journal-text" aria-hidden="true"></i> New topic</a>
+                <a asp-controller="Events" asp-action="Create"><i class="bi bi-calendar-event" aria-hidden="true"></i> New event</a>
+                <a asp-controller="Regions" asp-action="Create"><i class="bi bi-globe-americas" aria-hidden="true"></i> New region</a>
+                <a asp-controller="Messages" asp-action="Index">
+                    <i class="bi bi-envelope" aria-hidden="true"></i> Messages
+                    @if (Model.UnreadMessages > 0)
+                    {
+                        <span class="badge rounded-pill text-bg-primary ms-auto">@Model.UnreadMessages new</span>
+                    }
+                </a>
+            </div>
+        </section>
+
+        <section class="admin-card">
+            <header class="admin-card-header">
+                <h2>Upcoming events</h2>
+                <a class="small" asp-area="Admin" asp-controller="Events" asp-action="Index">All events</a>
+            </header>
+            @if (Model.UpcomingEvents.Count == 0)
+            {
+                <div class="admin-card-body"><p class="text-muted mb-0">No upcoming events scheduled.</p></div>
+            }
+            else
+            {
+                <ul class="activity-list">
+                    @foreach (var item in Model.UpcomingEvents)
+                    {
+                        <li>
+                            <span class="date-chip"><b>@item.StartAt.ToString("dd")</b>@item.StartAt.ToString("MMM")</span>
+                            <div class="activity-body">
+                                <a asp-controller="Events" asp-action="Edit" asp-route-id="@item.Id">@item.Title</a>
+                                <small>@item.Location</small>
+                            </div>
+                            <partial name="_StatusBadge" model="item.Status" />
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+</div>

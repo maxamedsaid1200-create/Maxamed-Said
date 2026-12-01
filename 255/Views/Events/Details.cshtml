@@ -1,0 +1,132 @@
+@model EventDetailsViewModel
+@{
+    var item = Model.Event;
+    var regions = item.EventRegions.Where(x => x.Region is { Status: ContentStatus.Published }).Select(x => x.Region!).ToList();
+}
+
+<section class="detail-hero">
+    <div class="container">
+        <nav aria-label="Breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Events</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@item.Title</li>
+            </ol>
+        </nav>
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <p class="eyebrow mb-0">@(item.EventType ?? "Event")</p>
+                    <partial name="_EventTimingBadge" model="item" />
+                </div>
+                <h1>@item.Title</h1>
+                <p class="lead">@item.ShortDescription</p>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    @if (!string.IsNullOrWhiteSpace(item.RegistrationUrl) && Model.Timing != EventTiming.Past)
+                    {
+                        <a class="btn btn-primary" href="@item.RegistrationUrl" target="_blank" rel="noopener noreferrer">
+                            Register now <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                        </a>
+                    }
+                    @if (Model.Timing != EventTiming.Past)
+                    {
+                        <a class="btn btn-outline-primary" asp-action="Calendar" asp-route-slug="@item.Slug">
+                            <i class="bi bi-calendar-plus" aria-hidden="true"></i> Add to calendar
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img class="detail-image" src="@(item.ImageUrl ?? ImageService.FallbackEvent)" alt="@item.Title" width="1200" height="800" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-7">
+                <h2 class="h3 mb-3">About this event</h2>
+                <div class="prose">
+                    @if (string.IsNullOrWhiteSpace(item.FullDescription))
+                    {
+                        <p>@item.ShortDescription</p>
+                    }
+                    else
+                    {
+                        @TextFormatter.ToHtml(item.FullDescription)
+                    }
+                </div>
+            </div>
+            <aside class="col-lg-5">
+                <div class="info-panel">
+                    <h2 class="info-panel-title">Event details</h2>
+                    <dl class="info-list info-list-icons">
+                        <div>
+                            <dt><i class="bi bi-calendar3" aria-hidden="true"></i> Date</dt>
+                            <dd>
+                                <time datetime="@item.StartAt.ToString("yyyy-MM-ddTHH:mm")">@item.StartAt.ToString("dddd, d MMMM yyyy")</time>
+                                @if (item.EndAt.HasValue && item.EndAt.Value.Date != item.StartAt.Date)
+                                {
+                                    <span> – @item.EndAt.Value.ToString("dddd, d MMMM yyyy")</span>
+                                }
+                            </dd>
+                        </div>
+                        <div>
+                            <dt><i class="bi bi-clock" aria-hidden="true"></i> Time</dt>
+                            <dd>@item.StartAt.ToString("HH:mm")@(item.EndAt.HasValue ? " – " + item.EndAt.Value.ToString("HH:mm") : "")</dd>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(item.Location))
+                        {
+                            <div><dt><i class="bi bi-geo-alt" aria-hidden="true"></i> Location</dt><dd>@item.Location</dd></div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.EventType))
+                        {
+                            <div><dt><i class="bi bi-bookmark" aria-hidden="true"></i> Type</dt><dd>@item.EventType</dd></div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.Organizer))
+                        {
+                            <div><dt><i class="bi bi-people" aria-hidden="true"></i> Organizer</dt><dd>@item.Organizer</dd></div>
+                        }
+                        @if (item.Category is not null)
+                        {
+                            <div><dt><i class="bi bi-tag" aria-hidden="true"></i> Category</dt><dd>@item.Category.Name</dd></div>
+                        }
+                    </dl>
+                    @if (regions.Count > 0)
+                    {
+                        <h3 class="info-panel-subtitle">Regions</h3>
+                        <div class="chip-list">
+                            @foreach (var region in regions)
+                            {
+                                <a class="chip" asp-controller="Regions" asp-action="Details" asp-route-slug="@region.Slug"><i class="bi bi-geo-alt" aria-hidden="true"></i> @region.Name</a>
+                            }
+                        </div>
+                    }
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+@if (Model.Related.Count > 0)
+{
+    <section class="section section-tint">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Also coming up</p>
+                    <h2>More upcoming events</h2>
+                </div>
+                <a class="text-link" asp-action="Upcoming">All upcoming events <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="row g-4">
+                @foreach (var related in Model.Related)
+                {
+                    <div class="col-md-6 col-lg-4"><partial name="_EventCard" model="related" /></div>
+                }
+            </div>
+        </div>
+    </section>
+}

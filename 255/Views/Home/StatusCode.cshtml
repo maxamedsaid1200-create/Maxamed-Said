@@ -1,0 +1,29 @@
+@model int
+@{
+    var notFound = Model == 404;
+}
+
+<section class="status-page">
+    <div class="container container-narrow text-center">
+        <p class="status-code">@Model</p>
+        <h1>@(notFound ? "We couldn’t find that page." : "Something went wrong.")</h1>
+        <p class="lead mx-auto">
+            @(notFound
+                ? "The page may have moved, or the content may not be published yet. Try searching, or start from one of our sections."
+                : "The request could not be completed. Please try again in a moment.")
+        </p>
+        <form class="search-box search-box-inline mx-auto" asp-controller="Search" asp-action="Index" method="get" role="search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <label for="status-search" class="visually-hidden">Search</label>
+            <input id="status-search" name="q" type="search" placeholder="Search 255" />
+            <button class="btn btn-primary">Search</button>
+        </form>
+        <div class="chip-list justify-content-center mt-4">
+            <a class="chip" asp-controller="Home" asp-action="Index">Home</a>
+            <a class="chip" asp-controller="Programs" asp-action="Index">Programs</a>
+            <a class="chip" asp-controller="Topics" asp-action="Index">Topics</a>
+            <a class="chip" asp-controller="Regions" asp-action="Index">Regions</a>
+            <a class="chip" asp-controller="Events" asp-action="Index">Events</a>
+        </div>
+    </div>
+</section>

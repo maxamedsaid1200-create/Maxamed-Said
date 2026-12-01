@@ -1,0 +1,39 @@
+@model RowActionsModel
+@{
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="row-actions">
+    <a class="btn btn-sm btn-light" asp-action="Edit" asp-route-id="@Model.Id" title="Edit">
+        <i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit @Model.Title</span>
+    </a>
+
+    @if (Model.PreviewUrl is not null)
+    {
+        <a class="btn btn-sm btn-light" href="@Model.PreviewUrl" target="_blank" rel="noopener"
+           title="@(Model.Status == ContentStatus.Published ? "View on site" : "Preview")">
+            <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">Preview @Model.Title</span>
+        </a>
+    }
+
+    @if (Model.Status is { } status)
+    {
+        var target = status == ContentStatus.Published ? ContentStatus.Draft : ContentStatus.Published;
+        <form asp-action="SetStatus" asp-route-id="@Model.Id" method="post" class="d-inline">
+            <input type="hidden" name="status" value="@target" />
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <button type="submit" class="btn btn-sm @(target == ContentStatus.Published ? "btn-soft-success" : "btn-light")"
+                    title="@(target == ContentStatus.Published ? "Publish" : "Unpublish (move to draft)")">
+                <i class="bi @(target == ContentStatus.Published ? "bi-send-check" : "bi-arrow-counterclockwise")" aria-hidden="true"></i>
+                <span class="visually-hidden">@(target == ContentStatus.Published ? "Publish" : "Unpublish") @Model.Title</span>
+            </button>
+        </form>
+    }
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline"
+          data-confirm="Delete “@Model.Title”? @Model.DeleteWarning" data-confirm-button="Delete">
+        <input type="hidden" name="returnUrl" value="@returnUrl" />
+        <button type="submit" class="btn btn-sm btn-soft-danger" title="Delete">
+            <i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Delete @Model.Title</span>
+        </button>
+    </form>
+</div>

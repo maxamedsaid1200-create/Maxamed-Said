@@ -1,0 +1,134 @@
+@model RegionFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "New region" : $"Edit: {Model.Name}";
+    ViewData["ImageFallback"] = ImageService.FallbackRegion;
+}
+
+<div class="admin-page-header">
+    <div>
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a asp-area="Admin" asp-action="Index">Regions</a> <i class="bi bi-chevron-right" aria-hidden="true"></i> <span>@(isNew ? "New region" : Model.Name)</span>
+        </nav>
+        <h1>@(isNew ? "Create region" : "Edit region")</h1>
+    </div>
+    @if (!isNew)
+    {
+        <div class="admin-page-actions">
+            <a class="btn btn-outline-secondary" asp-area="" asp-controller="Regions" asp-action="Details" asp-route-slug="@Model.Slug" target="_blank" rel="noopener">
+                <i class="bi bi-eye" aria-hidden="true"></i> @(Model.Status == ContentStatus.Published ? "View on site" : "Preview")
+            </a>
+        </div>
+    }
+</div>
+
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id.ToString())" method="post" enctype="multipart/form-data" class="admin-form" novalidate>
+    <div asp-validation-summary="All" class="alert alert-danger validation-summary" role="alert"></div>
+
+    <div class="admin-form-grid">
+        <div class="admin-form-main">
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Region details</h2></header>
+                <div class="admin-card-body">
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control form-control-lg" data-slug-source />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Slug" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">/regions/</span>
+                            <input asp-for="Slug" class="form-control" data-slug-target placeholder="generated-from-name" />
+                        </div>
+                        <span asp-validation-for="Slug" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Summary" class="form-label"></label>
+                        <textarea asp-for="Summary" class="form-control" rows="2" data-counter="400"></textarea>
+                        <div class="form-text">One or two sentences shown on region cards.</div>
+                        <span asp-validation-for="Summary" class="text-danger small"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="8"></textarea>
+                        <partial name="_FormattingHelp" />
+                    </div>
+                </div>
+            </section>
+
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Geography</h2></header>
+                <div class="admin-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Type" class="form-label"></label>
+                            <select asp-for="Type" asp-items="Html.GetEnumSelectList<RegionType>()" class="form-select"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ParentRegionId" class="form-label"></label>
+                            <select asp-for="ParentRegionId" asp-items="Model.ParentOptions" class="form-select">
+                                <option value="">Top level (no parent)</option>
+                            </select>
+                            <div class="form-text">For example: Kenya is part of East Africa, which is part of Africa.</div>
+                            <span asp-validation-for="ParentRegionId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Countries" class="form-label"></label>
+                            <input asp-for="Countries" class="form-control" placeholder="e.g. Kenya, Uganda, Tanzania" />
+                            <div class="form-text">Comma-separated. Useful for regional groups.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Search engine optimisation</h2></header>
+                <div class="admin-card-body">
+                    <div class="mb-3">
+                        <label asp-for="SeoTitle" class="form-label"></label>
+                        <input asp-for="SeoTitle" class="form-control" data-counter="160" placeholder="Defaults to the region name" />
+                    </div>
+                    <div>
+                        <label asp-for="SeoDescription" class="form-label"></label>
+                        <textarea asp-for="SeoDescription" class="form-control" rows="2" data-counter="320" placeholder="Defaults to the summary"></textarea>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="admin-form-side">
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Publishing</h2></header>
+                <div class="admin-card-body">
+                    <label asp-for="Status" class="form-label"></label>
+                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<ContentStatus>()" class="form-select"></select>
+                    <div class="form-text">Only published regions appear on the website.</div>
+                </div>
+                <footer class="admin-card-footer admin-form-actions">
+                    <a class="btn btn-light" asp-area="Admin" asp-action="Index">Cancel</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> @(isNew ? "Create region" : "Save changes")</button>
+                </footer>
+            </section>
+
+            <partial name="_ImageField" model="Model" />
+        </aside>
+    </div>
+</form>
+
+@if (!isNew)
+{
+    <section class="danger-zone">
+        <div>
+            <h2>Delete this region</h2>
+            <p>Linked programs, topics and events are kept. Sub-regions move up one level.</p>
+        </div>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Delete the region “@Model.Name”? This cannot be undone." data-confirm-button="Delete region">
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i> Delete region</button>
+        </form>
+    </section>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

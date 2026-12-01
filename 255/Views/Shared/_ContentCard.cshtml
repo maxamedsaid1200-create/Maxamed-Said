@@ -1,0 +1,28 @@
+@model ContentCard
+@{
+    var fallback = Model.Type switch
+    {
+        "Program" => ImageService.FallbackProgram,
+        "Event" => ImageService.FallbackEvent,
+        "Region" => ImageService.FallbackRegion,
+        _ => ImageService.FallbackTopic
+    };
+}
+<article class="card-item">
+    <a class="card-media" href="@Model.Url" tabindex="-1" aria-hidden="true">
+        <img src="@(Model.ImageUrl ?? fallback)" alt="" loading="lazy" width="1200" height="800" />
+        <span class="type-badge type-@Model.Type.ToLowerInvariant()">@Model.Type</span>
+    </a>
+    <div class="card-content">
+        <p class="card-kicker">@(Model.Category ?? Model.Type)</p>
+        <h3 class="card-title"><a href="@Model.Url">@Model.Title</a></h3>
+        <p class="card-text">@Model.Summary</p>
+        <div class="card-footer-meta">
+            @if (Model.Date.HasValue)
+            {
+                <time datetime="@Model.Date.Value.ToString("yyyy-MM-dd")">@Model.Date.Value.ToString("d MMM yyyy")</time>
+            }
+            <a class="card-link" href="@Model.Url">Read more<span class="visually-hidden">: @Model.Title</span> <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+    </div>
+</article>

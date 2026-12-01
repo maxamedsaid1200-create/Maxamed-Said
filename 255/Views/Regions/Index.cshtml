@@ -1,0 +1,36 @@
+@model List<RegionGroup>
+
+<section class="page-hero">
+    <div class="container">
+        <nav aria-label="Breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Regions</li>
+            </ol>
+        </nav>
+        <p class="eyebrow">Places in focus</p>
+        <h1>Regions</h1>
+        <p class="lead">Perspective starts with place. Explore programs, analysis and events grounded in the continents, regional groups and countries that shape them.</p>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="container">
+        @if (Model.Count == 0)
+        {
+            <partial name="_EmptyState" model="@("Regions will appear here once they are published.")" />
+        }
+        @foreach (var group in Model)
+        {
+            <div class="region-group">
+                <h2 class="region-group-title">@group.Heading <span>@group.Regions.Count</span></h2>
+                <div class="row g-4">
+                    @foreach (var region in group.Regions)
+                    {
+                        <div class="col-sm-6 col-lg-4 col-xl-3"><partial name="_RegionCard" model="region" /></div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,185 @@
+@model ProgramFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "New program" : $"Edit: {Model.Title}";
+    ViewData["ImageFallback"] = ImageService.FallbackProgram;
+    var regionPicker = new CheckboxPickerModel
+    {
+        FieldName = "RegionIds",
+        Options = Model.RegionOptions.Select(r => new PickerOption(r.Id, r.Name, r.Type.GetDisplayName())).ToList(),
+        Selected = Model.RegionIds,
+        EmptyMessage = "No regions yet. Create regions first to link programs to them."
+    };
+}
+
+<div class="admin-page-header">
+    <div>
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a asp-area="Admin" asp-action="Index">Programs</a> <i class="bi bi-chevron-right" aria-hidden="true"></i> <span>@(isNew ? "New program" : Model.Title)</span>
+        </nav>
+        <h1>@(isNew ? "Create program" : "Edit program")</h1>
+    </div>
+    @if (!isNew)
+    {
+        <div class="admin-page-actions">
+            <a class="btn btn-outline-secondary" asp-area="" asp-controller="Programs" asp-action="Details" asp-route-slug="@Model.Slug" target="_blank" rel="noopener">
+                <i class="bi bi-eye" aria-hidden="true"></i> @(Model.Status == ContentStatus.Published ? "View on site" : "Preview")
+            </a>
+        </div>
+    }
+</div>
+
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id.ToString())" method="post" enctype="multipart/form-data" class="admin-form" novalidate>
+    <div asp-validation-summary="All" class="alert alert-danger validation-summary" role="alert"></div>
+
+    <div class="admin-form-grid">
+        <div class="admin-form-main">
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Program details</h2></header>
+                <div class="admin-card-body">
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control form-control-lg" data-slug-source />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Slug" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">/programs/</span>
+                            <input asp-for="Slug" class="form-control" data-slug-target placeholder="generated-from-title" />
+                        </div>
+                        <div class="form-text">Leave blank to generate it from the title. Lowercase letters, numbers and dashes.</div>
+                        <span asp-validation-for="Slug" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="ShortDescription" class="form-label"></label>
+                        <textarea asp-for="ShortDescription" class="form-control" rows="3" data-counter="400"></textarea>
+                        <span asp-validation-for="ShortDescription" class="text-danger small"></span>
+                    </div>
+                    <div>
+                        <label asp-for="FullDescription" class="form-label"></label>
+                        <textarea asp-for="FullDescription" class="form-control" rows="9"></textarea>
+                        <partial name="_FormattingHelp" />
+                    </div>
+                </div>
+            </section>
+
+            @if (!isNew)
+            {
+                <section class="admin-card">
+                    <header class="admin-card-header">
+                        <h2>Episodes <span class="badge text-bg-light">@Model.Episodes.Count</span></h2>
+                        <a class="btn btn-sm btn-primary" asp-controller="Episodes" asp-action="Create" asp-route-programId="@Model.Id"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add episode</a>
+                    </header>
+                    @if (Model.Episodes.Count == 0)
+                    {
+                        <div class="admin-card-body"><p class="text-muted mb-0">No episodes yet.</p></div>
+                    }
+                    else
+                    {
+                        <ul class="activity-list">
+                            @foreach (var episode in Model.Episodes)
+                            {
+                                <li>
+                                    <span class="date-chip"><b>@episode.EpisodeNumber.ToString("D2")</b>EP</span>
+                                    <div class="activity-body">
+                                        <a asp-controller="Episodes" asp-action="Edit" asp-route-id="@episode.Id">@episode.Title</a>
+                                        <small>@episode.PublishedAt.ToString("d MMM yyyy")@(string.IsNullOrEmpty(episode.Duration) ? "" : " · " + episode.Duration)</small>
+                                    </div>
+                                    <partial name="_StatusBadge" model="episode.Status" />
+                                </li>
+                            }
+                        </ul>
+                    }
+                </section>
+            }
+
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Search engine optimisation</h2></header>
+                <div class="admin-card-body">
+                    <div class="mb-3">
+                        <label asp-for="SeoTitle" class="form-label"></label>
+                        <input asp-for="SeoTitle" class="form-control" data-counter="160" placeholder="Defaults to the program title" />
+                        <span asp-validation-for="SeoTitle" class="text-danger small"></span>
+                    </div>
+                    <div>
+                        <label asp-for="SeoDescription" class="form-label"></label>
+                        <textarea asp-for="SeoDescription" class="form-control" rows="2" data-counter="320" placeholder="Defaults to the short description"></textarea>
+                        <span asp-validation-for="SeoDescription" class="text-danger small"></span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="admin-form-side">
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Publishing</h2></header>
+                <div class="admin-card-body">
+                    <div class="mb-3">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" asp-items="Html.GetEnumSelectList<ContentStatus>()" class="form-select"></select>
+                        <div class="form-text">Only published programs appear on the website.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="PublishedAt" class="form-label"></label>
+                        <input asp-for="PublishedAt" type="datetime-local" class="form-control" />
+                        <div class="form-text">UTC. A future date schedules the program.</div>
+                        <span asp-validation-for="PublishedAt" class="text-danger small"></span>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input asp-for="IsFeatured" class="form-check-input" role="switch" />
+                        <label asp-for="IsFeatured" class="form-check-label"></label>
+                    </div>
+                </div>
+                <footer class="admin-card-footer admin-form-actions">
+                    <a class="btn btn-light" asp-area="Admin" asp-action="Index">Cancel</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> @(isNew ? "Create program" : "Save changes")</button>
+                </footer>
+            </section>
+
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Organisation</h2></header>
+                <div class="admin-card-body">
+                    <div class="mb-3">
+                        <label asp-for="CategoryId" class="form-label"></label>
+                        <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="form-select">
+                            <option value="">No category</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label asp-for="AuthorId" class="form-label">Producer / author</label>
+                        <select asp-for="AuthorId" asp-items="Model.AuthorOptions" class="form-select">
+                            <option value="">No author</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <partial name="_ImageField" model="Model" />
+
+            <section class="admin-card">
+                <header class="admin-card-header"><h2>Regions</h2></header>
+                <div class="admin-card-body">
+                    <partial name="_CheckboxPicker" model="regionPicker" />
+                </div>
+            </section>
+        </aside>
+    </div>
+</form>
+
+@if (!isNew)
+{
+    <section class="danger-zone">
+        <div>
+            <h2>Delete this program</h2>
+            <p>The program and all of its episodes will be permanently removed.</p>
+        </div>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Delete “@Model.Title” and all of its episodes? This cannot be undone." data-confirm-button="Delete program">
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i> Delete program</button>
+        </form>
+    </section>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

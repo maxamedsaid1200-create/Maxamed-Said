@@ -1,0 +1,26 @@
+@model Event
+<article class="event-row">
+    <time class="event-row-date" datetime="@Model.StartAt.ToString("yyyy-MM-ddTHH:mm")">
+        <b>@Model.StartAt.ToString("dd")</b>
+        <span>@Model.StartAt.ToString("MMM yyyy")</span>
+    </time>
+    <a class="event-row-media" asp-controller="Events" asp-action="Details" asp-route-slug="@Model.Slug" tabindex="-1" aria-hidden="true">
+        <img src="@(Model.ImageUrl ?? ImageService.FallbackEvent)" alt="" loading="lazy" width="1200" height="800" />
+    </a>
+    <div class="event-row-body">
+        <p class="card-kicker">@(Model.EventType ?? Model.Category?.Name ?? "Event")</p>
+        <h3><a asp-controller="Events" asp-action="Details" asp-route-slug="@Model.Slug">@Model.Title</a></h3>
+        <p>@Model.ShortDescription</p>
+        <ul class="card-facts card-facts-inline">
+            <li><i class="bi bi-clock" aria-hidden="true"></i> @Model.FormatSchedule()</li>
+            @if (!string.IsNullOrWhiteSpace(Model.Location))
+            {
+                <li><i class="bi bi-geo-alt" aria-hidden="true"></i> @Model.Location</li>
+            }
+            <li><partial name="_EventTimingBadge" model="Model" /></li>
+        </ul>
+    </div>
+    <a class="round-arrow" asp-controller="Events" asp-action="Details" asp-route-slug="@Model.Slug" aria-label="View @Model.Title">
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+    </a>
+</article>

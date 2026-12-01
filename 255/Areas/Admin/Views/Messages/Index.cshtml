@@ -1,0 +1,49 @@
+@model AdminListViewModel<ContactMessage>
+@{
+    ViewData["Title"] = "Messages";
+    ViewData["SearchPlaceholder"] = "Search name, email or subject";
+    var unreadOnly = ViewBag.UnreadOnly is true;
+}
+
+<div class="admin-page-header">
+    <div>
+        <p class="admin-eyebrow">Inbox</p>
+        <h1>Messages</h1>
+        <p>Messages sent through the website’s contact form.</p>
+    </div>
+    <div class="admin-page-actions">
+        <a class="btn @(unreadOnly ? "btn-light" : "btn-ink")" asp-action="Index">All</a>
+        <a class="btn @(unreadOnly ? "btn-ink" : "btn-light")" asp-action="Index" asp-route-unread="true">Unread</a>
+    </div>
+</div>
+
+<section class="admin-card">
+    <partial name="_ListToolbar" model="Model.Toolbar" />
+    @if (Model.Items.Items.Count == 0)
+    {
+        <div class="admin-empty">
+            <i class="bi bi-envelope-open" aria-hidden="true"></i>
+            <p>@(unreadOnly ? "No unread messages." : "No messages yet.")</p>
+        </div>
+    }
+    else
+    {
+        <ul class="message-list">
+            @foreach (var message in Model.Items.Items)
+            {
+                <li class="@(message.IsRead ? "" : "unread")">
+                    <a asp-action="Details" asp-route-id="@message.Id">
+                        <span class="avatar" aria-hidden="true">@message.Name.GetInitials()</span>
+                        <span class="message-summary">
+                            <strong>@message.Name</strong>
+                            <span>@(message.Subject ?? "(no subject)")</span>
+                            <small>@TextFormatter.Truncate(message.Message, 120)</small>
+                        </span>
+                        <time title="@message.CreatedAt.ToString("u")">@message.CreatedAt.ToRelativeTime()</time>
+                    </a>
+                </li>
+            }
+        </ul>
+        <div class="admin-card-footer"><partial name="_Pagination" model="Model.Items" /></div>
+    }
+</section>

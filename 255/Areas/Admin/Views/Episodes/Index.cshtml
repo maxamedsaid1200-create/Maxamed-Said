@@ -1,0 +1,82 @@
+@model AdminListViewModel<ProgramEpisode>
+@{
+    ViewData["Title"] = "Episodes";
+    ViewData["SearchPlaceholder"] = "Search episodes";
+}
+
+<div class="admin-page-header">
+    <div>
+        <p class="admin-eyebrow">Content</p>
+        <h1>Episodes</h1>
+        <p>Episodes belong to a program. Filter by program to see them in order.</p>
+    </div>
+    <div class="admin-page-actions">
+        <a class="btn btn-primary" asp-action="Create" asp-route-programId="@Model.Filter.ProgramId"><i class="bi bi-plus-lg" aria-hidden="true"></i> New episode</a>
+    </div>
+</div>
+
+<section class="admin-card">
+    <partial name="_ListToolbar" model="Model.Toolbar" />
+    @if (Model.Items.Items.Count == 0)
+    {
+        <div class="admin-empty">
+            <i class="bi bi-play-btn" aria-hidden="true"></i>
+            <p>@(Model.Filter.HasFilters ? "No episodes match these filters." : "No episodes yet.")</p>
+            <a class="btn btn-primary btn-sm" asp-action="Create" asp-route-programId="@Model.Filter.ProgramId">Add an episode</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Episode</th>
+                        <th>Program</th>
+                        <th>Video</th>
+                        <th>Status</th>
+                        <th>Published</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items.Items)
+                    {
+                        <tr>
+                            <td class="text-muted">@item.EpisodeNumber.ToString("D2")</td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@item.Id"><strong>@item.Title</strong></a>
+                                @if (!string.IsNullOrEmpty(item.Duration))
+                                {
+                                    <small class="d-block text-muted">@item.Duration</small>
+                                }
+                            </td>
+                            <td><a asp-action="Index" asp-route-programId="@item.ProgramId">@item.Program?.Title</a></td>
+                            <td>
+                                @if (VideoEmbed.IsSupported(item.VideoUrl))
+                                {
+                                    <span class="text-success small"><i class="bi bi-check-circle" aria-hidden="true"></i> Embedded</span>
+                                }
+                                else if (!string.IsNullOrEmpty(item.VideoUrl))
+                                {
+                                    <span class="text-warning small"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> External link</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">None</span>
+                                }
+                            </td>
+                            <td><partial name="_StatusBadge" model="item.Status" /></td>
+                            <td>@item.PublishedAt.ToString("d MMM yyyy")</td>
+                            <td class="text-end">
+                                <partial name="_RowActions" model="@(new RowActionsModel { Id = item.Id, Title = item.Title, Status = item.Status, PreviewUrl = item.Program is null ? null : Url.Action("Episode", "Programs", new { area = "", slug = item.Program.Slug, number = item.EpisodeNumber }) })" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="admin-card-footer"><partial name="_Pagination" model="Model.Items" /></div>
+    }
+</section>

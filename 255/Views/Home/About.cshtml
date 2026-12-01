@@ -1,0 +1,127 @@
+@model AboutViewModel
+
+<section class="page-hero">
+    <div class="container container-narrow text-center">
+        <p class="eyebrow">About 255</p>
+        <h1>Better questions make better futures.</h1>
+        <p class="lead mx-auto">255 is an independent publishing platform for people who believe that clear information, careful listening and good conversation can change how communities see their future.</p>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="container">
+        <dl class="stat-strip">
+            <div><dt>Programs</dt><dd>@Model.Stats.Programs</dd></div>
+            <div><dt>Episodes</dt><dd>@Model.Stats.Episodes</dd></div>
+            <div><dt>Topics</dt><dd>@Model.Stats.Topics</dd></div>
+            <div><dt>Regions</dt><dd>@Model.Stats.Regions</dd></div>
+            <div><dt>Events</dt><dd>@Model.Stats.Events</dd></div>
+        </dl>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="container">
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-6">
+                <p class="eyebrow">Our mission</p>
+                <h2>Making important ideas clearer, closer and more useful.</h2>
+            </div>
+            <div class="col-lg-6 prose">
+                <p>We publish reporting, conversations and research that bring lived experience into focus. Our work rests on a simple belief: important ideas deserve clarity, context and a generous audience.</p>
+                <p>From local communities to global challenges, 255 follows the people doing the patient work of building what comes next — and gives readers the tools to understand it.</p>
+                <p>We are independent, we correct our mistakes in public, and we never publish content we would not stand behind.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-tint">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">What we publish</p>
+                <h2>Four ways into the work</h2>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <a class="pillar-card" asp-controller="Programs" asp-action="Index">
+                    <i class="bi bi-collection-play" aria-hidden="true"></i>
+                    <strong>Programs</strong>
+                    <span>Interview series, documentaries and explainers produced by our video team.</span>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <a class="pillar-card" asp-controller="Topics" asp-action="Index">
+                    <i class="bi bi-journal-text" aria-hidden="true"></i>
+                    <strong>Topics</strong>
+                    <span>Analysis, research, reports and features from our editorial desk.</span>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <a class="pillar-card" asp-controller="Regions" asp-action="Index">
+                    <i class="bi bi-globe-americas" aria-hidden="true"></i>
+                    <strong>Regions</strong>
+                    <span>Coverage organised by continent, regional group and country.</span>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <a class="pillar-card" asp-controller="Events" asp-action="Index">
+                    <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                    <strong>Events</strong>
+                    <span>Forums, workshops and screenings that bring readers together.</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (Model.Team.Count > 0)
+{
+    <section class="section">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Our people</p>
+                    <h2>The team behind 255</h2>
+                </div>
+            </div>
+            <div class="row g-4">
+                @foreach (var person in Model.Team)
+                {
+                    <div class="col-md-6 col-lg-3">
+                        <div class="team-card">
+                            <span class="avatar avatar-lg" aria-hidden="true">
+                                @if (!string.IsNullOrWhiteSpace(person.AvatarUrl))
+                                {
+                                    <img src="@person.AvatarUrl" alt="" />
+                                }
+                                else
+                                {
+                                    @person.Name.GetInitials()
+                                }
+                            </span>
+                            <strong>@person.Name</strong>
+                            @if (!string.IsNullOrWhiteSpace(person.JobTitle))
+                            {
+                                <span class="team-role">@person.JobTitle</span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(person.Bio))
+                            {
+                                <p>@person.Bio</p>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<section class="mission">
+    <div class="container text-center">
+        <h2>Have a story, an idea or a partnership in mind?</h2>
+        <a class="btn btn-light btn-lg mt-3" asp-controller="Home" asp-action="Contact">Get in touch <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+</section>

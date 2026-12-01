@@ -1,0 +1,19 @@
+@model MediaProgram
+@{
+    var episodes = Model.Episodes.Count;
+}
+<article class="card-item card-program">
+    <a class="card-media" asp-controller="Programs" asp-action="Details" asp-route-slug="@Model.Slug" tabindex="-1" aria-hidden="true">
+        <img src="@(Model.ImageUrl ?? ImageService.FallbackProgram)" alt="" loading="lazy" width="1200" height="800" />
+        <span class="media-badge"><i class="bi bi-play-fill" aria-hidden="true"></i> @episodes episode@(episodes == 1 ? "" : "s")</span>
+    </a>
+    <div class="card-content">
+        <p class="card-kicker">@(Model.Category?.Name ?? "Program")</p>
+        <h3 class="card-title"><a asp-controller="Programs" asp-action="Details" asp-route-slug="@Model.Slug">@Model.Title</a></h3>
+        <p class="card-text">@Model.ShortDescription</p>
+        <div class="card-footer-meta">
+            <span><i class="bi bi-collection-play" aria-hidden="true"></i> @episodes episode@(episodes == 1 ? "" : "s")</span>
+            <a class="btn btn-sm btn-outline-primary" asp-controller="Programs" asp-action="Details" asp-route-slug="@Model.Slug">View program<span class="visually-hidden">: @Model.Title</span></a>
+        </div>
+    </div>
+</article>

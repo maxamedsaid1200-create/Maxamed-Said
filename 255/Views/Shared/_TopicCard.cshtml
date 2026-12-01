@@ -1,0 +1,18 @@
+@model Topic
+<article class="card-item">
+    <a class="card-media" asp-controller="Topics" asp-action="Details" asp-route-slug="@Model.Slug" tabindex="-1" aria-hidden="true">
+        <img src="@(Model.ImageUrl ?? ImageService.FallbackTopic)" alt="" loading="lazy" width="1200" height="800" />
+    </a>
+    <div class="card-content">
+        <p class="card-kicker">@(Model.Category?.Name ?? "Topic")</p>
+        <h3 class="card-title"><a asp-controller="Topics" asp-action="Details" asp-route-slug="@Model.Slug">@Model.Title</a></h3>
+        <p class="card-text">@Model.ShortDescription</p>
+        <div class="card-footer-meta">
+            <span>
+                <time datetime="@Model.PublishedAt.ToString("yyyy-MM-dd")">@Model.PublishedAt.ToString("d MMM yyyy")</time>
+                · @TextFormatter.ReadingMinutes(Model.Content) min read
+            </span>
+            <a class="card-link" asp-controller="Topics" asp-action="Details" asp-route-slug="@Model.Slug">Read more<span class="visually-hidden">: @Model.Title</span> <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+    </div>
+</article>

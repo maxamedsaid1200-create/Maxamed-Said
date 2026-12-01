@@ -1,0 +1,76 @@
+@model AdminListViewModel<Event>
+@{
+    ViewData["Title"] = "Events";
+    ViewData["SearchPlaceholder"] = "Search events or locations";
+}
+
+<div class="admin-page-header">
+    <div>
+        <p class="admin-eyebrow">Content</p>
+        <h1>Events</h1>
+        <p>Upcoming and past events are separated automatically on the website using the event dates.</p>
+    </div>
+    <div class="admin-page-actions">
+        <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> New event</a>
+    </div>
+</div>
+
+<section class="admin-card">
+    <partial name="_ListToolbar" model="Model.Toolbar" />
+    @if (Model.Items.Items.Count == 0)
+    {
+        <div class="admin-empty">
+            <i class="bi bi-calendar-event" aria-hidden="true"></i>
+            <p>@(Model.Filter.HasFilters ? "No events match these filters." : "No events yet.")</p>
+            <a class="btn btn-primary btn-sm" asp-action="Create">Create an event</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Date</th>
+                        <th>Location</th>
+                        <th>Timing</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items.Items)
+                    {
+                        var timing = item.GetTiming();
+                        <tr>
+                            <td>
+                                <div class="table-title">
+                                    <img src="@(item.ImageUrl ?? ImageService.FallbackEvent)" alt="" loading="lazy" />
+                                    <div>
+                                        <a asp-action="Edit" asp-route-id="@item.Id"><strong>@item.Title</strong></a>
+                                        @if (item.IsFeatured)
+                                        {
+                                            <span class="featured-flag" title="Featured on homepage"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">Featured</span></span>
+                                        }
+                                        <small>@(item.EventType ?? item.Category?.Name ?? "Event")</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@item.StartAt.ToString("d MMM yyyy, HH:mm")</td>
+                            <td>@(item.Location ?? "—")</td>
+                            <td>
+                                <span class="timing timing-@timing.ToString().ToLowerInvariant()">@(timing == EventTiming.Live ? "Happening now" : timing.ToString())</span>
+                            </td>
+                            <td><partial name="_StatusBadge" model="item.Status" /></td>
+                            <td class="text-end">
+                                <partial name="_RowActions" model="@(new RowActionsModel { Id = item.Id, Title = item.Title, Status = item.Status, PreviewUrl = Url.Action("Details", "Events", new { area = "", slug = item.Slug }) })" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="admin-card-footer"><partial name="_Pagination" model="Model.Items" /></div>
+    }
+</section>

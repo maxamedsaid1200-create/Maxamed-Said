@@ -1,0 +1,13 @@
+@model Region
+<a class="region-card" asp-controller="Regions" asp-action="Details" asp-route-slug="@Model.Slug">
+    <img src="@(Model.ImageUrl ?? ImageService.FallbackRegion)" alt="" loading="lazy" width="1200" height="800" />
+    <span class="region-card-body">
+        <small>@Model.Type.GetDisplayName()</small>
+        <strong>@Model.Name</strong>
+        @if (!string.IsNullOrWhiteSpace(Model.Summary))
+        {
+            <span class="region-card-text">@Model.Summary</span>
+        }
+        <em>Explore region <i class="bi bi-arrow-right" aria-hidden="true"></i></em>
+    </span>
+</a>

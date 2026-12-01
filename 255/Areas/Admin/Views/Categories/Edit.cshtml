@@ -1,0 +1,64 @@
+@model CategoryFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "New category" : $"Edit: {Model.Name}";
+}
+
+<div class="admin-page-header">
+    <div>
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a asp-action="Index">Categories</a> <i class="bi bi-chevron-right" aria-hidden="true"></i> <span>@(isNew ? "New category" : Model.Name)</span>
+        </nav>
+        <h1>@(isNew ? "Create category" : "Edit category")</h1>
+    </div>
+</div>
+
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id.ToString())" method="post" class="admin-form admin-form-narrow" novalidate>
+    <section class="admin-card">
+        <div class="admin-card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger validation-summary" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" data-slug-source />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Slug" class="form-label"></label>
+                <input asp-for="Slug" class="form-control" data-slug-target placeholder="generated-from-name" />
+                <div class="form-text">Used in addresses such as /topics/category/<em>slug</em>.</div>
+                <span asp-validation-for="Slug" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Scope" class="form-label"></label>
+                <select asp-for="Scope" asp-items="Html.GetEnumSelectList<CategoryScope>()" class="form-select"></select>
+                <div class="form-text">Controls which editors see this category in their category list.</div>
+            </div>
+            <div>
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3" data-counter="400"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+        </div>
+        <footer class="admin-card-footer admin-form-actions">
+            <a class="btn btn-light" asp-action="Index">Cancel</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> @(isNew ? "Create category" : "Save changes")</button>
+        </footer>
+    </section>
+</form>
+
+@if (!isNew)
+{
+    <section class="danger-zone admin-form-narrow">
+        <div>
+            <h2>Delete this category</h2>
+            <p>Content in this category is kept and becomes uncategorised.</p>
+        </div>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Delete the category “@Model.Name”?" data-confirm-button="Delete category">
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i> Delete</button>
+        </form>
+    </section>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

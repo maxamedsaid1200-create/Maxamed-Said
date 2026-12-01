@@ -1,0 +1,66 @@
+@inject IOptions<SiteOptions> SiteSettings
+@{
+    var site = SiteSettings.Value;
+    var title = ViewData["Title"] as string;
+    var pageTitle = string.IsNullOrWhiteSpace(title) ? $"{site.Name} — {site.Tagline}" : $"{title} — {site.Name}";
+    var description = ViewData["Description"] as string ?? site.Description;
+    var baseUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    var canonical = baseUrl + Context.Request.Path;
+    var ogImage = ViewData["OgImage"] as string;
+    var ogImageUrl = string.IsNullOrEmpty(ogImage) ? null : ogImage.StartsWith("http") ? ogImage : baseUrl + ogImage;
+    var noIndex = ViewData["NoIndex"] is true;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle</title>
+    <meta name="description" content="@description" />
+    @if (noIndex)
+    {
+        <meta name="robots" content="noindex, nofollow" />
+    }
+    else
+    {
+        <link rel="canonical" href="@canonical" />
+    }
+    <meta property="og:site_name" content="@site.Name" />
+    <meta property="og:type" content="@(ViewData["OgType"] as string ?? "website")" />
+    <meta property="og:title" content="@(title ?? site.Name)" />
+    <meta property="og:description" content="@description" />
+    <meta property="og:url" content="@canonical" />
+    @if (ogImageUrl is not null)
+    {
+        <meta property="og:image" content="@ogImageUrl" />
+    }
+    <meta name="twitter:card" content="@(ogImageUrl is null ? "summary" : "summary_large_image")" />
+    <meta name="theme-color" content="#1748c9" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="~/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    @if (ViewData["PreviewStatus"] is string)
+    {
+        <partial name="_PreviewBanner" />
+    }
+    <partial name="_Navigation" />
+
+    <main id="main">
+        @RenderBody()
+    </main>
+
+    <partial name="_Footer" />
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

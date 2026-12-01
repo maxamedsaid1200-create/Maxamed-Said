@@ -1,0 +1,37 @@
+# Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+*.dll
+*.pdb
+
+# IDE and editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+
+# Local tooling / assistant files
+.claude/
+
+# Files uploaded through the admin at runtime (not source code)
+255/wwwroot/uploads/
+
+# Secrets: never commit these. The database connection string and admin password live in
+# "dotnet user-secrets" (development) or environment variables (server) — see README.md.
+appsettings.*.local.json
+*.env
+.env*
+secrets.json
+
+# Local database files
+*.mdf
+*.ldf
+
+# OS files
+Thumbs.db
+.DS_Store

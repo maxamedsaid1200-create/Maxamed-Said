@@ -1,0 +1,13 @@
+@model Event
+@switch (Model.GetTiming())
+{
+    case EventTiming.Live:
+        <span class="timing-badge timing-live"><span class="pulse" aria-hidden="true"></span> Happening now</span>
+        break;
+    case EventTiming.Past:
+        <span class="timing-badge timing-past">Past event</span>
+        break;
+    default:
+        <span class="timing-badge timing-upcoming">Upcoming</span>
+        break;
+}
