@@ -78,14 +78,14 @@ public class HomeController(ApplicationDbContext db) : SiteControllerBase
         };
 
         SetSeo("Ideas worth carrying forward",
-            "255 brings together programs, analysis, regional perspectives and events that help people understand a changing world.");
+            "DSMN brings together programs, analysis, regional perspectives and events that help people understand a changing world.");
         return View(model);
     }
 
     [HttpGet("about")]
     public async Task<IActionResult> About()
     {
-        SetSeo("About 255", "Learn about 255's mission, editorial approach and the team behind the platform.");
+        SetSeo("About DSMN", "Learn about DSMN's mission, editorial approach and the team behind the platform.");
         return View(new AboutViewModel
         {
             Stats = await GetStatsAsync(),
@@ -96,7 +96,7 @@ public class HomeController(ApplicationDbContext db) : SiteControllerBase
     [HttpGet("contact")]
     public IActionResult Contact()
     {
-        SetSeo("Contact", "Get in touch with the 255 editorial team.");
+        SetSeo("Contact", "Get in touch with the DSMN editorial team.");
         return View(new ContactViewModel());
     }
 
@@ -106,7 +106,7 @@ public class HomeController(ApplicationDbContext db) : SiteControllerBase
     {
         if (!ModelState.IsValid)
         {
-            SetSeo("Contact", "Get in touch with the 255 editorial team.");
+            SetSeo("Contact", "Get in touch with the DSMN editorial team.");
             return View(model);
         }
 
@@ -119,14 +119,14 @@ public class HomeController(ApplicationDbContext db) : SiteControllerBase
         });
         await db.SaveChangesAsync();
 
-        TempData["Success"] = "Thank you for your message. The 255 team will get back to you soon.";
+        TempData["Success"] = "Thank you for your message. The DSMN team will get back to you soon.";
         return RedirectToAction(nameof(Contact));
     }
 
     [HttpGet("privacy")]
     public IActionResult Privacy()
     {
-        SetSeo("Privacy policy", "How 255 handles the information you share with us.");
+        SetSeo("Privacy policy", "How DSMN handles the information you share with us.");
         return View();
     }
 

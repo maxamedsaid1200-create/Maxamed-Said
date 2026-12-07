@@ -30,7 +30,7 @@ public class SearchController(ApplicationDbContext db, ContentService content) :
         var categories = await db.Categories.AsNoTracking().OrderBy(x => x.Name).ToListAsync();
         var regions = await db.Regions.AsNoTracking().WhereLive().OrderBy(x => x.Name).ToListAsync();
 
-        SetSeo(string.IsNullOrWhiteSpace(q) ? "Search" : $"Search results for “{q}”", "Search programs, topics, regions and events on 255.");
+        SetSeo(string.IsNullOrWhiteSpace(q) ? "Search" : $"Search results for “{q}”", "Search programs, topics, regions and events on DSMN.");
         ViewData["NoIndex"] = true;
 
         if (!hasCriteria)

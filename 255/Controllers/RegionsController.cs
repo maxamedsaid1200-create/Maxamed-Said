@@ -31,7 +31,7 @@ public class RegionsController(ApplicationDbContext db, ContentService content) 
             .Where(g => g.Regions.Count > 0)
             .ToList();
 
-        SetSeo("Regions", "Explore 255's programs, analysis and events by continent, regional group and country.");
+        SetSeo("Regions", "Explore DSMN's programs, analysis and events by continent, regional group and country.");
         return View(groups);
     }
 

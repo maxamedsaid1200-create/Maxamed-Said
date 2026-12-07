@@ -45,7 +45,7 @@ public static class DisplayExtensions
 
     public static string GetInitials(this string? name) =>
         string.IsNullOrWhiteSpace(name)
-            ? "255"
+            ? "DSMN"
             : string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpperInvariant(part[0])));
 
     public static string ToRelativeTime(this DateTime utc)

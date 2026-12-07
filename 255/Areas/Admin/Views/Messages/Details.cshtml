@@ -11,7 +11,7 @@
         <h1>@(Model.Subject ?? "(no subject)")</h1>
     </div>
     <div class="admin-page-actions">
-        <a class="btn btn-primary" href="@($"mailto:{Model.Email}?subject={Uri.EscapeDataString("Re: " + (Model.Subject ?? "your message to 255"))}")">
+        <a class="btn btn-primary" href="@($"mailto:{Model.Email}?subject={Uri.EscapeDataString("Re: " + (Model.Subject ?? "your message to DSMN"))}")">
             <i class="bi bi-reply" aria-hidden="true"></i> Reply by email
         </a>
         <form asp-action="MarkUnread" asp-route-id="@Model.Id" method="post">

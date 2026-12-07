@@ -149,7 +149,7 @@
                             <a asp-controller="Topics" asp-action="Details" asp-route-slug="@article.Slug">
                                 <span class="card-kicker">@(article.Category?.Name ?? "Topic")</span>
                                 <strong>@article.Title</strong>
-                                <small>@article.PublishedAt.ToString("d MMM yyyy") · @(article.Author?.Name ?? "255")</small>
+                                <small>@article.PublishedAt.ToString("d MMM yyyy") · @(article.Author?.Name ?? "DSMN")</small>
                             </a>
                         </li>
                     }

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   255 — public website design system
+   DSMN — public website design system
    Tokens → base → components → pages → responsive
    ========================================================================== */
 
@@ -230,7 +230,7 @@ img { max-width: 100%; height: auto; }
 .hero-feature-body strong { font-family: var(--font-serif); font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); line-height: 1.15; font-weight: 600; }
 .hero-feature-text { color: rgba(255, 255, 255, .8); font-size: var(--fs-sm); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hero-feature-link { font-weight: 600; font-size: var(--fs-sm); color: #cddcff; }
-.hero-art { aspect-ratio: 4 / 3; border-radius: var(--radius-lg); background: rgba(255, 255, 255, .08); display: grid; place-items: center; font-size: 8rem; font-weight: 800; letter-spacing: -.08em; }
+.hero-art { aspect-ratio: 4 / 3; border-radius: var(--radius-lg); background: rgba(255, 255, 255, .08); display: grid; place-items: center; font-size: clamp(3.5rem, 9vw, 6.5rem); font-weight: 800; letter-spacing: -.06em; }
 
 /* --------------------------------------------------------------- Cards */
 

@@ -1,4 +1,4 @@
-# 255 — container image for hosting (e.g. Render, Fly.io, Azure Container Apps).
+# DSMN — container image for hosting (e.g. Render, Fly.io, Azure Container Apps).
 # Build:  docker build -t 255 .
 # Run:    docker run -p 8080:8080 -e ConnectionStrings__DefaultConnection="..." 255
 

@@ -1,6 +1,6 @@
-# 255 — Content Publishing Platform
+# DSMN — Content Publishing Platform
 
-255 is a full-stack content publishing website built with **ASP.NET Core 10 MVC**, **Entity Framework Core**,
+DSMN (DeepScope Media Network) is a full-stack content publishing website built with **ASP.NET Core 10 MVC**, **Entity Framework Core**,
 **PostgreSQL (hosted on Supabase)** and **Bootstrap 5**. It has a public website organised around four sections — **Programs**,
 **Topics**, **Regions** and **Events** — and a secure admin dashboard at `/admin` where all content is created,
 edited, published and deleted.

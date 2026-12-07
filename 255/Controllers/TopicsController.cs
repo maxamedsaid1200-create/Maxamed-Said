@@ -15,7 +15,7 @@ public class TopicsController(ApplicationDbContext db) : SiteControllerBase
     [HttpGet("")]
     public async Task<IActionResult> Index(int page = 1)
     {
-        SetSeo("Topics", "Analysis, reports, research and features from the 255 editorial team.");
+        SetSeo("Topics", "Analysis, reports, research and features from the DSMN editorial team.");
         return View("Index", await BuildListAsync(page));
     }
 
@@ -25,7 +25,7 @@ public class TopicsController(ApplicationDbContext db) : SiteControllerBase
         var category = await db.Categories.AsNoTracking().FirstOrDefaultAsync(x => x.Slug == slug);
         if (category is null) return NotFound();
 
-        SetSeo(category.Name, category.Description ?? $"{category.Name} from 255.");
+        SetSeo(category.Name, category.Description ?? $"{category.Name} from DSMN.");
         return View("Index", await BuildListAsync(page, category: category));
     }
 
@@ -35,7 +35,7 @@ public class TopicsController(ApplicationDbContext db) : SiteControllerBase
         var tag = await db.Tags.AsNoTracking().FirstOrDefaultAsync(x => x.Slug == slug);
         if (tag is null) return NotFound();
 
-        SetSeo($"#{tag.Name}", $"Topics tagged {tag.Name} on 255.");
+        SetSeo($"#{tag.Name}", $"Topics tagged {tag.Name} on DSMN.");
         return View("Index", await BuildListAsync(page, tag: tag));
     }
 

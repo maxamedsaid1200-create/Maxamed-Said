@@ -1,4 +1,4 @@
-// 255 — admin dashboard behaviour: confirmation dialogs, slug generation,
+// DSMN — admin dashboard behaviour: confirmation dialogs, slug generation,
 // character counters, image picker and checkbox filtering.
 (function () {
     'use strict';
