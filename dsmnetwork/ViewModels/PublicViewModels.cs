@@ -167,3 +167,43 @@ public class ContactViewModel
     [Required, StringLength(4000, MinimumLength = 10)]
     public string Message { get; set; } = string.Empty;
 }
+
+public class RegisterViewModel
+{
+    [Required, StringLength(80, MinimumLength = 2), Display(Name = "Full name")]
+    public string DisplayName { get; set; } = string.Empty;
+
+    [Required, EmailAddress, StringLength(200), Display(Name = "Email address")]
+    public string Email { get; set; } = string.Empty;
+
+    [Required, DataType(DataType.Password), StringLength(100, MinimumLength = 8)]
+    public string Password { get; set; } = string.Empty;
+
+    [Required, DataType(DataType.Password), Compare(nameof(Password), ErrorMessage = "The passwords do not match."), Display(Name = "Confirm password")]
+    public string ConfirmPassword { get; set; } = string.Empty;
+
+    public string? ReturnUrl { get; set; }
+}
+
+public class SignInViewModel
+{
+    [Required, StringLength(200), Display(Name = "Email or username")]
+    public string Login { get; set; } = string.Empty;
+
+    [Required, DataType(DataType.Password)]
+    public string Password { get; set; } = string.Empty;
+
+    [Display(Name = "Keep me signed in")]
+    public bool RememberMe { get; set; }
+
+    public string? ReturnUrl { get; set; }
+}
+
+public class ProfileViewModel
+{
+    [Required, StringLength(80, MinimumLength = 2), Display(Name = "Full name")]
+    public string DisplayName { get; set; } = string.Empty;
+
+    public string Email { get; set; } = string.Empty;
+    public bool IsAdministrator { get; set; }
+}

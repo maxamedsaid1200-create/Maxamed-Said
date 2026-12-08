@@ -1,0 +1,68 @@
+@model List<ApplicationUser>
+@{
+    ViewData["Title"] = "Members";
+}
+
+<div class="admin-page-header">
+    <div>
+        <p class="admin-eyebrow">Inbox</p>
+        <h1>Members</h1>
+        <p>Visitors who created an account on the website. They cannot open the admin dashboard.</p>
+    </div>
+</div>
+
+<section class="admin-card">
+    <form class="admin-toolbar" method="get" role="search">
+        <div class="admin-toolbar-search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <label for="member-q" class="visually-hidden">Search members</label>
+            <input id="member-q" name="q" value="@ViewBag.Query" class="form-control" type="search" placeholder="Search name or email" />
+        </div>
+        <button class="btn btn-ink" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filter</button>
+        @if (!string.IsNullOrWhiteSpace(ViewBag.Query as string))
+        {
+            <a class="btn btn-link" asp-action="Index">Clear</a>
+        }
+        <span class="admin-toolbar-count">@Model.Count member@(Model.Count == 1 ? "" : "s")</span>
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <div class="admin-empty">
+            <i class="bi bi-people" aria-hidden="true"></i>
+            <p>No members yet. People can sign up from the website’s “Sign up” button.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr><th>Member</th><th>Email</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var member in Model)
+                    {
+                        var locked = member.LockoutEnd.HasValue && member.LockoutEnd > DateTimeOffset.UtcNow;
+                        <tr>
+                            <td>
+                                <div class="table-title">
+                                    <span class="avatar" aria-hidden="true">@((member.DisplayName ?? member.Email).GetInitials())</span>
+                                    <div><strong>@(member.DisplayName ?? "(no name)")</strong></div>
+                                </div>
+                            </td>
+                            <td><a href="mailto:@member.Email">@member.Email</a></td>
+                            <td>@if (locked) { <span class="status status-draft">Locked</span> } else { <span class="status status-published">Active</span> }</td>
+                            <td class="text-end">
+                                <form asp-action="Delete" asp-route-id="@member.Id" method="post" class="d-inline"
+                                      data-confirm="Delete the account of @(member.DisplayName ?? member.Email)? They will no longer be able to sign in." data-confirm-button="Delete account">
+                                    <button type="submit" class="btn btn-sm btn-soft-danger" title="Delete"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Delete</span></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

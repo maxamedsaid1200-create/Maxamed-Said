@@ -22,6 +22,7 @@ edited, published and deleted.
 
 **Admin dashboard (`/admin`)**
 
+- **Public accounts:** visitors can sign up (`/account/register`) and sign in (`/account/login`) with their email address, edit their profile and change their password. They get the `Member` role and cannot open the admin dashboard; the admin lists and removes them under **Members**. E-mail addresses are not verified yet (no e-mail sender is configured).
 - Sign-in with a username and password through ASP.NET Core Identity (hashed passwords, lockout after 5 failed attempts), change password, sign out.
 - Dashboard: totals, published/draft/archived counts per type, recent activity, upcoming events, unread messages.
 - Full CRUD for Programs, Episodes, Topics, Regions, Events, Categories, Tags and Authors, plus a contact-message inbox.
@@ -235,6 +236,7 @@ replace them with your own profile URLs (or remove a line to hide that icon).
 | Topics | `/topics`, `/topics/category/{slug}`, `/topics/tag/{slug}`, `/topics/{slug}` |
 | Regions | `/regions`, `/regions/{slug}` |
 | Events | `/events`, `/events/upcoming`, `/events/past`, `/events/{slug}`, `/events/{slug}/calendar.ics` |
+| Accounts | `/account/register`, `/account/login`, `/account/profile`, `/account/password` |
 | Search | `/search?q=…&type=…&category=…&region=…&from=…&to=…` |
 | SEO | `/sitemap.xml`, `/robots.txt` |
 | Admin | `/admin` |

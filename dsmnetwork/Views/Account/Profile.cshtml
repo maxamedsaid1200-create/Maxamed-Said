@@ -1,0 +1,46 @@
+@model ProfileViewModel
+@{ ViewData["HideFlash"] = true; }
+
+<section class="auth-page">
+    <div class="container">
+        <div class="auth-panel auth-panel-wide">
+            <p class="eyebrow">Your account</p>
+            <h1>Hello, @Model.DisplayName</h1>
+
+            @if (TempData["Success"] is string success)
+            {
+                <div class="alert alert-success" role="status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> @success</div>
+            }
+
+            <form asp-action="Profile" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                <div class="mb-3">
+                    <label asp-for="DisplayName" class="form-label"></label>
+                    <input asp-for="DisplayName" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="DisplayName" class="text-danger small"></span>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Email address</label>
+                    <input class="form-control" value="@Model.Email" disabled />
+                    <div class="form-text">Your email address is your sign-in name and cannot be changed here.</div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> Save changes</button>
+                    <a class="btn btn-outline-primary" asp-action="ChangePassword"><i class="bi bi-key" aria-hidden="true"></i> Change password</a>
+                    @if (Model.IsAdministrator)
+                    {
+                        <a class="btn btn-ink" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2" aria-hidden="true"></i> Admin dashboard</a>
+                    }
+                </div>
+            </form>
+
+            <form asp-action="Logout" method="post" class="mt-4 pt-3 border-top">
+                <button type="submit" class="btn btn-link text-danger p-0"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

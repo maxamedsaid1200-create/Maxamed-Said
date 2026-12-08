@@ -42,6 +42,8 @@ public static class SeedData
 
         if (!await roleManager.RoleExistsAsync(AppRoles.Administrator))
             await roleManager.CreateAsync(new IdentityRole(AppRoles.Administrator));
+        if (!await roleManager.RoleExistsAsync(AppRoles.Member))
+            await roleManager.CreateAsync(new IdentityRole(AppRoles.Member));
 
         var userName = configuration["Admin:UserName"];
         var email = configuration["Admin:Email"];

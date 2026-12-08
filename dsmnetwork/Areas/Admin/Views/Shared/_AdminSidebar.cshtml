@@ -43,6 +43,9 @@
             }
         }
         <p class="admin-nav-label">Inbox</p>
+        <a class="admin-nav-link @Active("Members")" asp-area="Admin" asp-controller="Members" asp-action="Index">
+            <i class="bi bi-people" aria-hidden="true"></i> Members
+        </a>
         <a class="admin-nav-link @Active("Messages")" asp-area="Admin" asp-controller="Messages" asp-action="Index">
             <i class="bi bi-envelope" aria-hidden="true"></i> Messages
             @if (unread > 0)

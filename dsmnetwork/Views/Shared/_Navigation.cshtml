@@ -36,11 +36,35 @@
                     <button type="submit" class="visually-hidden">Search</button>
                 </form>
 
-                @if (User.IsInRole(AppRoles.Administrator))
+                @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <a class="btn btn-sm btn-ink nav-admin" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
-                        <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
-                    </a>
+                    var displayName = User.FindFirst("display_name")?.Value ?? User.Identity.Name ?? "Account";
+                    <div class="dropdown nav-account">
+                        <button class="btn btn-sm btn-light nav-account-toggle dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="avatar avatar-sm" aria-hidden="true">@displayName.GetInitials()</span>
+                            <span class="nav-account-name">@displayName</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile"><i class="bi bi-person" aria-hidden="true"></i> Your account</a></li>
+                            @if (User.IsInRole(AppRoles.Administrator))
+                            {
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2" aria-hidden="true"></i> Admin dashboard</a></li>
+                            }
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <div class="nav-auth">
+                        <a class="btn btn-sm btn-link nav-signin" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a>
+                        <a class="btn btn-sm btn-primary" asp-area="" asp-controller="Account" asp-action="Register">Sign up</a>
+                    </div>
                 }
             </div>
         </div>

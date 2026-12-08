@@ -20,6 +20,7 @@ public class SeoController(ApplicationDbContext db) : Controller
             .AppendLine("Allow: /")
             .AppendLine("Disallow: /admin")
             .AppendLine("Disallow: /search")
+            .AppendLine("Disallow: /account")
             .AppendLine($"Sitemap: {baseUrl}/sitemap.xml")
             .ToString();
         return Content(body, "text/plain", Encoding.UTF8);

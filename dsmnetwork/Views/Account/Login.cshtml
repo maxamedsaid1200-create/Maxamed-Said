@@ -1,0 +1,38 @@
+@model SignInViewModel
+
+<section class="auth-page">
+    <div class="container">
+        <div class="auth-panel">
+            <p class="eyebrow">Welcome back</p>
+            <h1>Sign in</h1>
+            <p class="lead">Sign in to your DSMNETWORK account.</p>
+
+            <form asp-action="Login" method="post" novalidate>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Login" class="form-label"></label>
+                    <input asp-for="Login" class="form-control" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus />
+                    <span asp-validation-for="Login" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <div class="form-check mb-4">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label"></label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign in</button>
+            </form>
+
+            <p class="auth-switch">New to DSMNETWORK? <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a></p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

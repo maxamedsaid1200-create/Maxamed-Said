@@ -54,6 +54,10 @@
     <partial name="_Navigation" />
 
     <main id="main">
+        @if (ViewData["HideFlash"] is not true && TempData["Success"] is string flash)
+        {
+            <div class="container pt-3"><div class="alert alert-success d-flex gap-2 align-items-center mb-0" role="status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>@flash</span></div></div>
+        }
         @RenderBody()
     </main>
 

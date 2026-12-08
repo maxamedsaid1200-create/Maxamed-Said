@@ -1,4 +1,5 @@
 @model ContactViewModel
+@{ ViewData["HideFlash"] = true; }
 @inject IOptions<SiteOptions> SiteSettings
 @{
     var site = SiteSettings.Value;

@@ -34,9 +34,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options =>
     {
-        // Administrators sign in with a username; an email address is optional.
+        // Visitors sign up and sign in with their email address; administrators keep a username. Emails must be unique.
         options.SignIn.RequireConfirmedAccount = false;
-        options.User.RequireUniqueEmail = false;
+        options.User.RequireUniqueEmail = true;
         // At least 8 characters containing letters and at least one digit.
         options.Password.RequiredLength = 8;
         options.Password.RequireDigit = true;
@@ -47,6 +47,7 @@ builder.Services
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>()
     .AddDefaultTokenProviders();
 
 // Store the data-protection keys (used for sign-in cookies and anti-forgery tokens) in the database,
@@ -60,9 +61,21 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.Name = "dsmnetwork.Auth";
     options.Cookie.HttpOnly = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
-    options.LoginPath = "/admin/account/login";
-    options.LogoutPath = "/admin/account/logout";
-    options.AccessDeniedPath = "/admin/account/accessdenied";
+    options.LoginPath = "/account/login";
+    options.LogoutPath = "/account/logout";
+    options.AccessDeniedPath = "/account/accessdenied";
+    // Admin pages send visitors to the admin sign-in page; every other page uses the public one.
+    options.Events.OnRedirectToLogin = context =>
+    {
+        var target = context.Request.Path.StartsWithSegments("/admin") ? "/admin/account/login" : "/account/login";
+        context.Response.Redirect($"{target}?ReturnUrl={Uri.EscapeDataString(context.Request.Path + context.Request.QueryString)}");
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.Redirect(context.Request.Path.StartsWithSegments("/admin") ? "/admin/account/accessdenied" : "/account/accessdenied");
+        return Task.CompletedTask;
+    };
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = true;
 });
