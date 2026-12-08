@@ -93,6 +93,10 @@ public class AccountController(
             return View(model);
         }
 
+        // Administrators who sign in here without a specific destination land on the admin dashboard.
+        if (string.IsNullOrEmpty(model.ReturnUrl) && await userManager.IsInRoleAsync(user, AppRoles.Administrator))
+            return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+
         return RedirectToLocal(model.ReturnUrl);
     }
 
