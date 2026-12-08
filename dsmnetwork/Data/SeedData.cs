@@ -456,12 +456,12 @@ public static class SeedData
                 [health], [eastAfrica, africa]),
 
             // Draft and archived examples: hidden from the public site.
-            NewTopic("Election season explainer (draft)", "election-season-explainer", analysis, amina, -5, false, "/images/topic-public-media.svg",
+            NewTopic("Election season explainer (draft)", "election-season-explainer", analysis, amina, -5, false, "/images/topic-election.svg",
                 "A draft explainer being prepared ahead of the coming election season.",
                 "This article is still being written and is only visible to administrators.",
                 [governance], [eastAfrica], ContentStatus.Draft),
 
-            NewTopic("Our year in review", "year-in-review", features, amina, 320, false, "/images/topic-local-knowledge.svg",
+            NewTopic("Our year in review", "year-in-review", features, amina, 320, false, "/images/topic-year-review.svg",
                 "An archived look back at last year's stories.",
                 "This article has been archived and no longer appears on the public site.",
                 [media], [global], ContentStatus.Archived)
