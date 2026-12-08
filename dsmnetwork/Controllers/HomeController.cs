@@ -96,7 +96,7 @@ public class HomeController(ApplicationDbContext db) : SiteControllerBase
     [HttpGet("contact")]
     public IActionResult Contact()
     {
-        SetSeo("Contact", "Get in touch with the DSMNETWORK editorial team.");
+        SetSeo("Nala soo xiriir", "La xiriir kooxda tifaftirka ee DSMNETWORK.");
         return View(new ContactViewModel());
     }
 
@@ -106,7 +106,7 @@ public class HomeController(ApplicationDbContext db) : SiteControllerBase
     {
         if (!ModelState.IsValid)
         {
-            SetSeo("Contact", "Get in touch with the DSMNETWORK editorial team.");
+            SetSeo("Nala soo xiriir", "La xiriir kooxda tifaftirka ee DSMNETWORK.");
             return View(model);
         }
 
@@ -119,7 +119,7 @@ public class HomeController(ApplicationDbContext db) : SiteControllerBase
         });
         await db.SaveChangesAsync();
 
-        TempData["Success"] = "Thank you for your message. The DSMNETWORK team will get back to you soon.";
+        TempData["Success"] = "Mahadsanid fariintaada. Kooxda DSMNETWORK waxay kuugu jawaabi doontaa dhawaan.";
         return RedirectToAction(nameof(Contact));
     }
 

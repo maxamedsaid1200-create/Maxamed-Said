@@ -507,8 +507,8 @@ public static class SeedData
         db.AddRange(events);
         db.ContactMessages.Add(new ContactMessage
         {
-            Name = "Hodan Ali", Email = "hodan.ali@example.org", Subject = "Partnership enquiry",
-            Message = "Hello DSMNETWORK team, we run a community radio station and would love to discuss rebroadcasting Field Notes. Who is the best person to talk to?",
+            Name = "Hodan Ali", Email = "hodan.ali@example.org", Subject = "Codsi iskaashi",
+            Message = "Salaan kooxda DSMNETWORK, waxaan maamulnaa idaacad raadiyo bulsho oo waxaan jeclaan lahayn inaan dib u baahinno taxanaha Xusuus-qorka Goobta. Yaa ugu habboon inaan la xiriiro?",
             CreatedAt = Ago(1, 10), UpdatedAt = Ago(1, 10)
         });
 

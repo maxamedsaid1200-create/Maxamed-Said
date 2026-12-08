@@ -155,16 +155,20 @@ public class SearchViewModel
 
 public class ContactViewModel
 {
-    [Required, StringLength(100)]
+    [Required(ErrorMessage = "Fadlan geli magacaaga."),
+     StringLength(100, ErrorMessage = "Magacu waa inuusan ka badnayn 100 xaraf."), Display(Name = "Magacaaga")]
     public string Name { get; set; } = string.Empty;
 
-    [Required, EmailAddress, StringLength(200)]
+    [Required(ErrorMessage = "Fadlan geli cinwaanka iimeelkaaga."),
+     EmailAddress(ErrorMessage = "Fadlan geli cinwaan iimeel oo sax ah."),
+     StringLength(200, ErrorMessage = "Iimeelku waa inuusan ka badnayn 200 xaraf."), Display(Name = "Cinwaanka iimeelka")]
     public string Email { get; set; } = string.Empty;
 
-    [StringLength(150)]
+    [StringLength(150, ErrorMessage = "Mowduucu waa inuusan ka badnayn 150 xaraf."), Display(Name = "Mowduuca")]
     public string? Subject { get; set; }
 
-    [Required, StringLength(4000, MinimumLength = 10)]
+    [Required(ErrorMessage = "Fadlan qor fariintaada."),
+     StringLength(4000, MinimumLength = 10, ErrorMessage = "Fariintu waa inay noqotaa 10 ilaa 4000 xaraf."), Display(Name = "Fariinta")]
     public string Message { get; set; } = string.Empty;
 }
 

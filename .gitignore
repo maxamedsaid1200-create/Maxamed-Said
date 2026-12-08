@@ -38,3 +38,6 @@ Thumbs.db
 
 # Per-machine settings with secrets
 appsettings.local.json
+
+# Backup of website content (keep local)
+content-english-backup.json

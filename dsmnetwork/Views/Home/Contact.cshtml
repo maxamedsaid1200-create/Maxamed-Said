@@ -9,13 +9,13 @@
     <div class="container">
         <nav aria-label="Breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Contact</li>
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Bogga hore</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Nala soo xiriir</li>
             </ol>
         </nav>
-        <p class="eyebrow">Get in touch</p>
-        <h1>Let’s start a conversation.</h1>
-        <p class="lead">Have a story, a question, a correction or an idea for DSMNETWORK? We read every message.</p>
+        <p class="eyebrow">Nala soo xiriir</p>
+        <h1>Aan bilowno wadahadal.</h1>
+        <p class="lead">Ma haysaa sheeko, su'aal, sixitaan ama fikrad ku saabsan DSMNETWORK? Fariin kasta waan akhrinaa.</p>
     </div>
 </section>
 
@@ -24,22 +24,22 @@
         <div class="row g-5">
             <div class="col-lg-4">
                 <div class="info-panel">
-                    <h2 class="info-panel-title">Contact details</h2>
+                    <h2 class="info-panel-title">Faahfaahinta xiriirka</h2>
                     <ul class="contact-list">
                         @if (!string.IsNullOrWhiteSpace(site.ContactEmail))
                         {
-                            <li><i class="bi bi-envelope" aria-hidden="true"></i><div><small>Email</small><a href="mailto:@site.ContactEmail">@site.ContactEmail</a></div></li>
+                            <li><i class="bi bi-envelope" aria-hidden="true"></i><div><small>Iimeelka</small><a href="mailto:@site.ContactEmail">@site.ContactEmail</a></div></li>
                         }
                         @if (!string.IsNullOrWhiteSpace(site.Phone))
                         {
-                            <li><i class="bi bi-telephone" aria-hidden="true"></i><div><small>Phone</small><a href="@("tel:" + site.Phone.Replace(" ", string.Empty))">@site.Phone</a></div></li>
+                            <li><i class="bi bi-telephone" aria-hidden="true"></i><div><small>Taleefanka</small><a href="@("tel:" + site.Phone.Replace(" ", string.Empty))">@site.Phone</a></div></li>
                         }
                         @if (!string.IsNullOrWhiteSpace(site.Address))
                         {
-                            <li><i class="bi bi-geo-alt" aria-hidden="true"></i><div><small>Where we work</small><span>@site.Address</span></div></li>
+                            <li><i class="bi bi-geo-alt" aria-hidden="true"></i><div><small>Halka aan ka shaqeyno</small><span>@site.Address</span></div></li>
                         }
                     </ul>
-                    <p class="small text-muted mb-0">For corrections, please include the link to the page and the detail you believe is wrong.</p>
+                    <p class="small text-muted mb-0">Haddii aad rabto inaan sixno wax khalad ah, fadlan ku soo dar link-ga bogga iyo faahfaahinta aad u malaynayso inay khaldan tahay.</p>
                 </div>
             </div>
 
@@ -54,28 +54,28 @@
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label asp-for="Name" class="form-label">Your name</label>
+                            <label asp-for="Name" class="form-label">Magacaaga</label>
                             <input asp-for="Name" class="form-control" autocomplete="name" />
                             <span asp-validation-for="Name" class="text-danger small"></span>
                         </div>
                         <div class="col-md-6">
-                            <label asp-for="Email" class="form-label">Email address</label>
+                            <label asp-for="Email" class="form-label">Cinwaanka iimeelka</label>
                             <input asp-for="Email" class="form-control" autocomplete="email" />
                             <span asp-validation-for="Email" class="text-danger small"></span>
                         </div>
                         <div class="col-12">
-                            <label asp-for="Subject" class="form-label">Subject <span class="text-muted">(optional)</span></label>
+                            <label asp-for="Subject" class="form-label">Mowduuca <span class="text-muted">(ikhtiyaari)</span></label>
                             <input asp-for="Subject" class="form-control" />
                             <span asp-validation-for="Subject" class="text-danger small"></span>
                         </div>
                         <div class="col-12">
-                            <label asp-for="Message" class="form-label">Message</label>
+                            <label asp-for="Message" class="form-label">Fariinta</label>
                             <textarea asp-for="Message" class="form-control" rows="7"></textarea>
                             <span asp-validation-for="Message" class="text-danger small"></span>
                         </div>
                         <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <small class="text-muted">We use your details only to reply. See our <a asp-action="Privacy">privacy policy</a>.</small>
-                            <button class="btn btn-primary">Send message <i class="bi bi-send" aria-hidden="true"></i></button>
+                            <small class="text-muted">Xogtaada waxaan u isticmaalnaa oo keliya inaan kuugu jawaabno. Eeg <a asp-action="Privacy">siyaasadda sirta</a>.</small>
+                            <button class="btn btn-primary">Dir fariinta <i class="bi bi-send" aria-hidden="true"></i></button>
                         </div>
                     </div>
                 </form>
