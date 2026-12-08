@@ -6,6 +6,6 @@
     </linearGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="url(#g)"/>
-  <text x="29" y="38" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" letter-spacing="-0.5" fill="#fff">DSMN</text>
-  <circle cx="54" cy="38" r="3.2" fill="#4f8dff"/>
+  <text x="32" y="36" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="800" letter-spacing="-0.2" fill="#fff">DSMNETWORK</text>
+  <circle cx="32" cy="46" r="2.6" fill="#4f8dff"/>
 </svg>

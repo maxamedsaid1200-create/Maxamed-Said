@@ -5,9 +5,9 @@ public class SiteOptions
 {
     public const string SectionName = "Site";
 
-    public string Name { get; set; } = "DSMN";
+    public string Name { get; set; } = "DSMNETWORK";
     public string Tagline { get; set; } = "Ideas worth carrying forward";
-    public string Description { get; set; } = "DSMN is a publishing platform for programs, ideas, places and the people moving them forward.";
+    public string Description { get; set; } = "DSMNETWORK is a publishing platform for programs, ideas, places and the people moving them forward.";
     public string? ContactEmail { get; set; }
     public string? Phone { get; set; }
     public string? Address { get; set; }

@@ -14,13 +14,13 @@
     <div class="container">
         <div class="row g-5">
             <div class="col-lg-4">
-                <a class="brand brand-light" asp-area="" asp-controller="Home" asp-action="Index" aria-label="DSMN — home">
-                    <span class="brand-mark">DSMN</span>
+                <a class="brand brand-light" asp-area="" asp-controller="Home" asp-action="Index" aria-label="DSMNETWORK — home">
+                    <span class="brand-mark">DSMNETWORK</span>
                 </a>
                 <p class="footer-intro">@site.Description</p>
                 @if (social.Count > 0)
                 {
-                    <ul class="footer-social" aria-label="DSMN on social media">
+                    <ul class="footer-social" aria-label="DSMNETWORK on social media">
                         @foreach (var link in social)
                         {
                             <li><a href="@link.Url" target="_blank" rel="noopener noreferrer" aria-label="@link.Label"><i class="bi @link.Icon" aria-hidden="true"></i></a></li>
@@ -41,7 +41,7 @@
             </div>
 
             <div class="col-6 col-md-4 col-lg-2">
-                <h2 class="footer-heading">DSMN</h2>
+                <h2 class="footer-heading">DSMNETWORK</h2>
                 <ul class="footer-links">
                     <li><a asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
                     <li><a asp-area="" asp-controller="Home" asp-action="About">About us</a></li>

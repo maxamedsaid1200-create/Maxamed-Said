@@ -31,11 +31,11 @@
                     }
                     else
                     {
-                        @(topic.Author?.Name.GetInitials() ?? "DSMN")
+                        @(topic.Author?.Name.GetInitials() ?? "DSMNETWORK")
                     }
                 </span>
                 <div>
-                    <strong>@(topic.Author?.Name ?? "DSMN Editorial")</strong>
+                    <strong>@(topic.Author?.Name ?? "DSMNETWORK Editorial")</strong>
                     <span class="article-meta">
                         <time datetime="@topic.PublishedAt.ToString("yyyy-MM-dd")">@topic.PublishedAt.ToString("d MMMM yyyy")</time>
                         @if (wasUpdated)

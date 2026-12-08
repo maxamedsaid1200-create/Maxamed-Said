@@ -100,7 +100,7 @@
                     <h2 class="info-panel-title">Program details</h2>
                     <dl class="info-list">
                         <div><dt>Category</dt><dd>@if (program.Category is not null) { <a asp-action="Category" asp-route-slug="@program.Category.Slug">@program.Category.Name</a> } else { <span>Program</span> }</dd></div>
-                        <div><dt>Producer</dt><dd>@(program.Author?.Name ?? "DSMN Programs")</dd></div>
+                        <div><dt>Producer</dt><dd>@(program.Author?.Name ?? "DSMNETWORK Programs")</dd></div>
                         <div><dt>Episodes</dt><dd>@Model.Episodes.Count</dd></div>
                         <div><dt>First published</dt><dd>@program.PublishedAt.ToString("d MMMM yyyy")</dd></div>
                     </dl>

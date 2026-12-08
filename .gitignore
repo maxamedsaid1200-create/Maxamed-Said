@@ -35,3 +35,6 @@ secrets.json
 # OS files
 Thumbs.db
 .DS_Store
+
+# Per-machine settings with secrets
+appsettings.local.json

@@ -1,4 +1,4 @@
-﻿// DSMN — small enhancements for the public website. Everything works without JavaScript.
+﻿// DSMNETWORK — small enhancements for the public website. Everything works without JavaScript.
 (function () {
     'use strict';
 

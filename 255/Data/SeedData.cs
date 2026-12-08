@@ -88,7 +88,7 @@ public static class SeedData
                 UserName = userName,
                 Email = string.IsNullOrWhiteSpace(email) ? null : email,
                 EmailConfirmed = true,
-                DisplayName = "DSMN Administrator"
+                DisplayName = "DSMNETWORK Administrator"
             };
             var result = await userManager.CreateAsync(admin, password);
             if (!result.Succeeded)
@@ -113,22 +113,22 @@ public static class SeedData
         var amina = new Author
         {
             Name = "Amina Yusuf", JobTitle = "Managing Editor", Email = "amina.yusuf@example.org",
-            Bio = "Amina leads DSMN's editorial desk, commissioning reporting and analysis on governance, cities and public life across East Africa and beyond."
+            Bio = "Amina leads DSMNETWORK's editorial desk, commissioning reporting and analysis on governance, cities and public life across East Africa and beyond."
         };
         var daniel = new Author
         {
             Name = "Daniel Okafor", JobTitle = "Senior Producer", Email = "daniel.okafor@example.org",
-            Bio = "Daniel produces DSMN's video programs, from long-form interviews to field documentaries filmed with local crews."
+            Bio = "Daniel produces DSMNETWORK's video programs, from long-form interviews to field documentaries filmed with local crews."
         };
         var leila = new Author
         {
             Name = "Leila Hassan", JobTitle = "Research Lead", Email = "leila.hassan@example.org",
-            Bio = "Leila heads the DSMN research team, turning field research and public data into reports that are rigorous and readable."
+            Bio = "Leila heads the DSMNETWORK research team, turning field research and public data into reports that are rigorous and readable."
         };
         var samuel = new Author
         {
             Name = "Samuel Mwangi", JobTitle = "Community & Events Editor", Email = "samuel.mwangi@example.org",
-            Bio = "Samuel curates DSMN's forums, workshops and screenings, bringing readers and contributors into the same room."
+            Bio = "Samuel curates DSMNETWORK's forums, workshops and screenings, bringing readers and contributors into the same room."
         };
 
         // ---------------------------------------------------------------- Categories
@@ -136,7 +136,7 @@ public static class SeedData
         var documentary = new Category { Name = "Documentary", Slug = "documentary", Scope = CategoryScope.Programs, Description = "Short films and series reported from the ground." };
         var explainers = new Category { Name = "Explainers", Slug = "explainers", Scope = CategoryScope.Programs, Description = "Clear, visual explanations of complex subjects." };
         var analysis = new Category { Name = "Analysis", Slug = "analysis", Scope = CategoryScope.Topics, Description = "Context and interpretation of the forces shaping the news." };
-        var research = new Category { Name = "Research", Slug = "research", Scope = CategoryScope.Topics, Description = "Evidence-led studies from the DSMN research team and partners." };
+        var research = new Category { Name = "Research", Slug = "research", Scope = CategoryScope.Topics, Description = "Evidence-led studies from the DSMNETWORK research team and partners." };
         var reports = new Category { Name = "Reports", Slug = "reports", Scope = CategoryScope.Topics, Description = "In-depth reporting on people, places and systems." };
         var features = new Category { Name = "Features", Slug = "features", Scope = CategoryScope.Topics, Description = "Profiles, essays and stories told at length." };
         var opinion = new Category { Name = "Opinion", Slug = "opinion", Scope = CategoryScope.Topics, Description = "Arguments and perspectives from contributors." };
@@ -219,7 +219,7 @@ public static class SeedData
             Title = "The Next Chapter", Slug = "the-next-chapter", Category = interviews, Author = daniel, IsFeatured = true,
             Status = ContentStatus.Published, PublishedAt = Ago(60), ImageUrl = "/images/program-next-chapter.svg",
             ShortDescription = "Long-form conversations with the people shaping the next generation of ideas, institutions and communities.",
-            FullDescription = "The Next Chapter is DSMN's flagship interview series. Each episode sits down with one guest — a founder, a public servant, an artist, a scientist — for an unhurried conversation about the decisions that shaped their work and the future they are trying to build.\n\nThe series is filmed in the cities our guests call home and is released every two weeks.",
+            FullDescription = "The Next Chapter is DSMNETWORK's flagship interview series. Each episode sits down with one guest — a founder, a public servant, an artist, a scientist — for an unhurried conversation about the decisions that shaped their work and the future they are trying to build.\n\nThe series is filmed in the cities our guests call home and is released every two weeks.",
             SeoDescription = "Long-form interviews with founders, public servants, artists and scientists shaping what comes next."
         };
         nextChapter.Episodes.Add(Episode(1, "Building with purpose", "A conversation about people-first innovation, and why the best products start with listening.", "42 min", Ago(58), "https://www.youtube.com/watch?v=aqz-KE-bpKQ"));
@@ -470,13 +470,13 @@ public static class SeedData
         // ---------------------------------------------------------------- Events
         var events = new List<Event>
         {
-            NewEvent("DSMN Ideas Forum", "dsmn-ideas-forum", forums, "Forum", Ahead(30, 15), Ahead(30, 19), "Nairobi, Kenya", true, "/images/event-forum.svg",
+            NewEvent("DSMNETWORK Ideas Forum", "dsmnetwork-ideas-forum", forums, "Forum", Ahead(30, 15), Ahead(30, 19), "Nairobi, Kenya", true, "/images/event-forum.svg",
                 "An afternoon of conversations about the people and ideas moving our communities forward.",
-                "The DSMN Ideas Forum brings together editors, founders, public servants and community leaders for candid conversations about what is working — and what is not.\n\nThe programme includes three panel discussions, a live recording of The Next Chapter and an open reception. Entry is free, but places are limited.",
+                "The DSMNETWORK Ideas Forum brings together editors, founders, public servants and community leaders for candid conversations about what is working — and what is not.\n\nThe programme includes three panel discussions, a live recording of The Next Chapter and an open reception. Entry is free, but places are limited.",
                 [eastAfrica, kenya]),
             NewEvent("Data Journalism Workshop", "data-journalism-workshop", workshops, "Workshop", Ahead(12, 9), Ahead(12, 12), "Online", false, "/images/event-workshop.svg",
                 "A practical, three-hour online workshop on finding, cleaning and visualising public data for stories.",
-                "Led by the DSMN research team, this hands-on workshop covers finding reliable public datasets, cleaning messy spreadsheets and turning numbers into clear charts. Participants should bring a laptop with a spreadsheet application installed.",
+                "Led by the DSMNETWORK research team, this hands-on workshop covers finding reliable public datasets, cleaning messy spreadsheets and turning numbers into clear charts. Participants should bring a laptop with a spreadsheet application installed.",
                 [global]),
             NewEvent("Field Notes: Live Screening & Q&A", "field-notes-screening", screenings, "Screening", Ahead(45, 16), Ahead(45, 18), "Mogadishu, Somalia", true, "/images/event-screening.svg",
                 "A screening of the Field Notes series followed by a conversation with the filmmakers and the communities featured.",
@@ -506,7 +506,7 @@ public static class SeedData
         db.ContactMessages.Add(new ContactMessage
         {
             Name = "Hodan Ali", Email = "hodan.ali@example.org", Subject = "Partnership enquiry",
-            Message = "Hello DSMN team, we run a community radio station and would love to discuss rebroadcasting Field Notes. Who is the best person to talk to?",
+            Message = "Hello DSMNETWORK team, we run a community radio station and would love to discuss rebroadcasting Field Notes. Who is the best person to talk to?",
             CreatedAt = Ago(1, 10), UpdatedAt = Ago(1, 10)
         });
 
@@ -540,7 +540,7 @@ public static class SeedData
             var item = new Event
             {
                 Title = title, Slug = slug, Category = category, EventType = type, StartAt = start, EndAt = end,
-                Location = location, Organizer = "DSMN", IsFeatured = featured, ImageUrl = image,
+                Location = location, Organizer = "DSMNETWORK", IsFeatured = featured, ImageUrl = image,
                 ShortDescription = summary, FullDescription = description, Status = ContentStatus.Published
             };
             foreach (var region in regions) item.EventRegions.Add(new EventRegion { Region = region });

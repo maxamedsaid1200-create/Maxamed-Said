@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DSMN — admin dashboard
+   DSMNETWORK — admin dashboard
    ========================================================================== */
 
 :root {
@@ -54,7 +54,7 @@ a { text-decoration: none; }
 
 /* Brand */
 .brand-mark {
-    display: inline-flex; align-items: center; font-weight: 800; font-size: 1.25rem; letter-spacing: -.06em; line-height: 1;
+    display: inline-flex; align-items: center; font-weight: 800; font-size: .95rem; letter-spacing: -.02em; line-height: 1;
     color: #fff; background: linear-gradient(135deg, var(--c-primary), var(--c-primary-700)); padding: .45rem .62rem .45rem .55rem; border-radius: 9px;
 }
 .brand-mark::after { content: ""; width: .38rem; height: .38rem; border-radius: 50%; background: var(--c-accent); margin-left: .28rem; }

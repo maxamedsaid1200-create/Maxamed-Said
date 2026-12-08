@@ -24,7 +24,7 @@ public class EventsController(ApplicationDbContext db) : SiteControllerBase
             .ThenBy(x => (x.EndAt ?? x.StartAt) >= now ? x.StartAt : farFuture)
             .ThenByDescending(x => x.StartAt);
 
-        SetSeo("Events", "Forums, workshops, screenings and conversations hosted by DSMN and its partners.");
+        SetSeo("Events", "Forums, workshops, screenings and conversations hosted by DSMNETWORK and its partners.");
         return View("Index", await BuildListAsync(query, page, "all", "Events",
             "Forums, workshops, screenings and public conversations — in person and online."));
     }
@@ -35,7 +35,7 @@ public class EventsController(ApplicationDbContext db) : SiteControllerBase
         var now = DateTime.UtcNow;
         var query = Base().Where(x => (x.EndAt ?? x.StartAt) >= now).OrderBy(x => x.StartAt);
 
-        SetSeo("Upcoming events", "Upcoming forums, workshops and screenings from DSMN.");
+        SetSeo("Upcoming events", "Upcoming forums, workshops and screenings from DSMNETWORK.");
         return View("Index", await BuildListAsync(query, page, "upcoming", "Upcoming events",
             "Save the date. These gatherings are open for registration or coming soon."));
     }
@@ -46,7 +46,7 @@ public class EventsController(ApplicationDbContext db) : SiteControllerBase
         var now = DateTime.UtcNow;
         var query = Base().Where(x => (x.EndAt ?? x.StartAt) < now).OrderByDescending(x => x.StartAt);
 
-        SetSeo("Past events", "An archive of forums, workshops and screenings from DSMN.");
+        SetSeo("Past events", "An archive of forums, workshops and screenings from DSMNETWORK.");
         return View("Index", await BuildListAsync(query, page, "past", "Past events",
             "An archive of conversations and gatherings we have hosted."));
     }
@@ -88,9 +88,9 @@ public class EventsController(ApplicationDbContext db) : SiteControllerBase
         var ics = new StringBuilder()
             .AppendLine("BEGIN:VCALENDAR")
             .AppendLine("VERSION:2.0")
-            .AppendLine("PRODID:-//DSMN//Events//EN")
+            .AppendLine("PRODID:-//DSMNETWORK//Events//EN")
             .AppendLine("BEGIN:VEVENT")
-            .AppendLine($"UID:event-{item.Id}@dsmn")
+            .AppendLine($"UID:event-{item.Id}@dsmnetwork")
             .AppendLine($"DTSTAMP:{Stamp(DateTime.UtcNow)}")
             .AppendLine($"DTSTART:{Stamp(item.StartAt)}")
             .AppendLine($"DTEND:{Stamp(item.EndAt ?? item.StartAt.AddHours(2))}")

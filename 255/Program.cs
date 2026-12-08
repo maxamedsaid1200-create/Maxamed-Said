@@ -8,6 +8,10 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Optional per-machine settings file (git-ignored) for the connection string and admin password.
+// It works whichever way the app is started (Visual Studio, dotnet run, a published build).
+builder.Configuration.AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: true);
+
 // PostgreSQL (Supabase) connection string. Keep it out of source control: in development it comes from
 // user-secrets, on a server from the ConnectionStrings__DefaultConnection environment variable. See README.md.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");

@@ -15,7 +15,7 @@ public class ProgramsController(ApplicationDbContext db) : SiteControllerBase
     [HttpGet("")]
     public async Task<IActionResult> Index(int page = 1)
     {
-        SetSeo("Programs", "Original video series, interviews and documentaries from DSMN.");
+        SetSeo("Programs", "Original video series, interviews and documentaries from DSMNETWORK.");
         return View("Index", await BuildListAsync(null, page));
     }
 
@@ -25,7 +25,7 @@ public class ProgramsController(ApplicationDbContext db) : SiteControllerBase
         var category = await db.Categories.AsNoTracking().FirstOrDefaultAsync(x => x.Slug == slug);
         if (category is null) return NotFound();
 
-        SetSeo($"{category.Name} programs", category.Description ?? $"Programs in {category.Name} from DSMN.");
+        SetSeo($"{category.Name} programs", category.Description ?? $"Programs in {category.Name} from DSMNETWORK.");
         return View("Index", await BuildListAsync(category, page));
     }
 
