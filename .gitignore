@@ -19,7 +19,7 @@ publish/
 .claude/
 
 # Files uploaded through the admin at runtime (not source code)
-255/wwwroot/uploads/
+dsmnetwork/wwwroot/uploads/
 
 # Secrets: never commit these. The database connection string and admin password live in
 # "dotnet user-secrets" (development) or environment variables (server) — see README.md.

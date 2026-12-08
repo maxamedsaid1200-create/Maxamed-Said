@@ -47,8 +47,8 @@ edited, published and deleted.
 ## Project structure
 
 ```
-255/                         ← solution folder (255.slnx, dotnet-tools.json, README.md)
-└── 255/                     ← web project
+dsmnetwork/                         ← solution folder (dsmnetwork.slnx, dotnet-tools.json, README.md)
+└── dsmnetwork/                     ← web project
     ├── Areas/Admin/Views/    Admin views (layout, sidebar, lists, forms, sign-in)
     ├── Controllers/          Public controllers (Home, Programs, Topics, Regions, Events, Search, Seo)
     │   └── Admin/            Admin controllers (one per module + Account, Dashboard, Messages)
@@ -77,7 +77,7 @@ If **Smart App Control** is turned on (Windows Security → App & browser contro
 unsigned `.dll` files. Both `dotnet run` and `dotnet ef` then fail with:
 
 ```
-Could not load file or assembly '...\255.dll'. An Application Control policy has blocked this file. (0x800711C7)
+Could not load file or assembly '...\dsmnetwork.dll'. An Application Control policy has blocked this file. (0x800711C7)
 ```
 
 This is a Windows security setting, not a bug in the project. To develop .NET applications on that machine you need
@@ -89,7 +89,7 @@ switched back on without resetting Windows, so decide deliberately.
 
 ## Getting started
 
-All commands are run from the **solution folder** (the folder that contains `255.slnx`).
+All commands are run from the **solution folder** (the folder that contains `dsmnetwork.slnx`).
 
 ### 1. Restore packages and tools
 
@@ -110,7 +110,7 @@ The connection string is **never stored in the project files** (`appsettings.jso
    user secret (development) — URL-encoded characters in the password must be decoded, e.g. `%23` → `#`:
 
 ```powershell
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=aws-0-REGION.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.PROJECTREF;Password=YOUR-PASSWORD;SSL Mode=Require;Maximum Pool Size=10;Timeout=30" --project 255
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=aws-0-REGION.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.PROJECTREF;Password=YOUR-PASSWORD;SSL Mode=Require;Maximum Pool Size=10;Timeout=30" --project dsmnetwork
 ```
 
 On a server use the environment variable `ConnectionStrings__DefaultConnection` instead.
@@ -123,18 +123,18 @@ the site's data. Do not add `app` to *Settings → API → Exposed schemas*. The
 
 ### 3. Create / apply migrations
 
-The migration in `255/Data/Migrations` is applied automatically when the application starts. You can also apply
+The migration in `dsmnetwork/Data/Migrations` is applied automatically when the application starts. You can also apply
 it manually:
 
 ```powershell
 $env:ASPNETCORE_ENVIRONMENT = "Development"
-dotnet ef database update --project 255
+dotnet ef database update --project dsmnetwork
 ```
 
 After changing an entity, add a migration with a descriptive name, for example:
 
 ```powershell
-dotnet ef migrations add AddEventCapacity --project 255 --output-dir Data/Migrations
+dotnet ef migrations add AddEventCapacity --project dsmnetwork --output-dir Data/Migrations
 ```
 
 ### 4. The first administrator
@@ -143,16 +143,16 @@ Administrators sign in with a **username** and password. On start-up the app cre
 and, if the account does not exist yet, an administrator from the `Admin` configuration section
 (`UserName`, `Password` and an optional `Email`):
 
-- **Development:** `255/appsettings.Development.json` sets the username (`admin`); the password is kept out of
-  the repository in user secrets: `dotnet user-secrets set "Admin:Password" "your-password" --project 255`.
+- **Development:** `dsmnetwork/appsettings.Development.json` sets the username (`admin`); the password is kept out of
+  the repository in user secrets: `dotnet user-secrets set "Admin:Password" "your-password" --project dsmnetwork`.
   Once the account exists, change its password from the user menu → **Change password**.
 - **Production:** the default `appsettings.json` has no password, so no account is created until you provide one
   through user secrets or environment variables — never commit a real password:
 
 ```powershell
-dotnet user-secrets init --project 255
-dotnet user-secrets set "Admin:UserName" "admin" --project 255
-dotnet user-secrets set "Admin:Password" "a-long-unique-passphrase-2027" --project 255
+dotnet user-secrets init --project dsmnetwork
+dotnet user-secrets set "Admin:UserName" "admin" --project dsmnetwork
+dotnet user-secrets set "Admin:Password" "a-long-unique-passphrase-2027" --project dsmnetwork
 ```
 
 or, on a server: `Admin__UserName` and `Admin__Password` environment variables. Passwords need at least 8
@@ -162,7 +162,7 @@ you can remove the password from configuration — the seed never overwrites an 
 ### 5. Run
 
 ```powershell
-dotnet run --project 255
+dotnet run --project dsmnetwork
 ```
 
 Open the URL printed in the console (by default <http://localhost:5027>, or <https://localhost:7215> with the
@@ -222,7 +222,7 @@ Notes:
 
 ## Site settings
 
-`255/appsettings.json` → `Site` holds the site name, description, contact email/phone/address and social links
+`dsmnetwork/appsettings.json` → `Site` holds the site name, description, contact email/phone/address and social links
 shown in the footer and on the contact page. The social links ship pointing at the platforms' home pages —
 replace them with your own profile URLs (or remove a line to hide that icon).
 
