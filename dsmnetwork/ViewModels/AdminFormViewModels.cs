@@ -25,6 +25,13 @@ public abstract class ImageFormModel
 
 public static class FormDefaults
 {
+    /// <summary>Published items dated slightly in the future (typically local time entered as UTC, e.g. Somalia UTC+3) go live now; larger gaps stay scheduled.</summary>
+    public static DateTime Effective(DateTime publishedAt, ContentStatus status)
+    {
+        var now = Now();
+        return status == ContentStatus.Published && publishedAt > now && publishedAt <= now.AddHours(14) ? now : publishedAt;
+    }
+
     /// <summary>Current UTC time rounded down to the minute (matches datetime-local inputs).</summary>
     public static DateTime Now()
     {
@@ -58,7 +65,7 @@ public class ProgramFormViewModel : ImageFormModel
     [Display(Name = "Publication date")]
     public DateTime PublishedAt { get; set; } = FormDefaults.Now();
 
-    public ContentStatus Status { get; set; } = ContentStatus.Draft;
+    public ContentStatus Status { get; set; } = ContentStatus.Published;
 
     [Display(Name = "Feature on the homepage")]
     public bool IsFeatured { get; set; }
@@ -101,7 +108,7 @@ public class ProgramFormViewModel : ImageFormModel
         item.FullDescription = FullDescription?.Trim();
         item.CategoryId = CategoryId;
         item.AuthorId = AuthorId;
-        item.PublishedAt = PublishedAt;
+        item.PublishedAt = FormDefaults.Effective(PublishedAt, Status);
         item.Status = Status;
         item.IsFeatured = IsFeatured;
         item.SeoTitle = SeoTitle?.Trim();
@@ -133,7 +140,7 @@ public class EpisodeFormViewModel : ImageFormModel
     [StringLength(30)]
     public string? Duration { get; set; }
 
-    public ContentStatus Status { get; set; } = ContentStatus.Draft;
+    public ContentStatus Status { get; set; } = ContentStatus.Published;
 
     [ValidateNever] public IEnumerable<SelectListItem> ProgramOptions { get; set; } = [];
     [ValidateNever] public string? ProgramSlug { get; set; }
@@ -160,7 +167,7 @@ public class EpisodeFormViewModel : ImageFormModel
         item.EpisodeNumber = EpisodeNumber;
         item.Description = Description?.Trim();
         item.VideoUrl = VideoUrl?.Trim();
-        item.PublishedAt = PublishedAt;
+        item.PublishedAt = FormDefaults.Effective(PublishedAt, Status);
         item.Duration = Duration?.Trim();
         item.Status = Status;
     }
@@ -191,7 +198,7 @@ public class TopicFormViewModel : ImageFormModel
     [Display(Name = "Publication date")]
     public DateTime PublishedAt { get; set; } = FormDefaults.Now();
 
-    public ContentStatus Status { get; set; } = ContentStatus.Draft;
+    public ContentStatus Status { get; set; } = ContentStatus.Published;
 
     [Display(Name = "Feature on the homepage")]
     public bool IsFeatured { get; set; }
@@ -240,7 +247,7 @@ public class TopicFormViewModel : ImageFormModel
         item.Content = Content.Trim();
         item.CategoryId = CategoryId;
         item.AuthorId = AuthorId;
-        item.PublishedAt = PublishedAt;
+        item.PublishedAt = FormDefaults.Effective(PublishedAt, Status);
         item.Status = Status;
         item.IsFeatured = IsFeatured;
         item.SeoTitle = SeoTitle?.Trim();
@@ -273,7 +280,7 @@ public class RegionFormViewModel : ImageFormModel
     [StringLength(600), Display(Name = "Related countries")]
     public string? Countries { get; set; }
 
-    public ContentStatus Status { get; set; } = ContentStatus.Draft;
+    public ContentStatus Status { get; set; } = ContentStatus.Published;
 
     [StringLength(160), Display(Name = "SEO title")]
     public string? SeoTitle { get; set; }
@@ -350,7 +357,7 @@ public class EventFormViewModel : ImageFormModel, IValidatableObject
     [Display(Name = "Category")]
     public int? CategoryId { get; set; }
 
-    public ContentStatus Status { get; set; } = ContentStatus.Draft;
+    public ContentStatus Status { get; set; } = ContentStatus.Published;
 
     [Display(Name = "Feature on the homepage")]
     public bool IsFeatured { get; set; }
