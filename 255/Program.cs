@@ -12,6 +12,10 @@ var builder = WebApplication.CreateBuilder(args);
 // It works whichever way the app is started (Visual Studio, dotnet run, a published build).
 builder.Configuration.AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: true);
 
+// Always read this machine's user secrets (dotnet user-secrets), even when Visual Studio starts the app without
+// the "Development" environment. On a server there is no secret store, so this does nothing there.
+builder.Configuration.AddUserSecrets(typeof(Program).Assembly, optional: true, reloadOnChange: false);
+
 // PostgreSQL (Supabase) connection string. Keep it out of source control: in development it comes from
 // user-secrets, on a server from the ConnectionStrings__DefaultConnection environment variable. See README.md.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
